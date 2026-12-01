@@ -690,6 +690,34 @@ body.view-bill .fab{display:none}
   .be-foot{grid-template-columns:1fr}
   .bp-p input{width:96px}
 }
+
+/* ---------- Motion (เพิ่มเฉพาะการเคลื่อนไหว ไม่แตะสี/ขนาด/เลย์เอาต์) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .m-rv{animation:mRv 1.15s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--mi,0)*90ms - var(--mo,0ms))}
+  @keyframes mRv{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
+  .m-bar{transform-origin:left center;animation:mBarX 1.6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.35s + var(--mi,0)*90ms - var(--mo,0ms))}
+  @keyframes mBarX{from{transform:scaleX(0)}}
+  .m-pop{display:inline-block;animation:mPop .6s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes mPop{from{transform:scale(.55)}}
+  .toast.m-in{animation:mToast .75s cubic-bezier(.16,1,.3,1) backwards}
+  @keyframes mToast{from{opacity:0;transform:translate(-50%,24px);filter:blur(8px)}}
+  .btn,.tab,.chip,.kpi,.iconbtn,.fab,.seg button{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease,filter .35s ease}
+  .btn:active,.tab:active,.chip:active,.kpi:active,.iconbtn:active,.fab:active,.seg button:active{transform:scale(.97)}
+  /* ปุ่มในหน้าต่างกรอกข้อมูล (กดถี่) — ไม่ใส่ */
+  .modal-box .btn,.ed-box .btn,.modal-box .iconbtn,.ed-box .iconbtn{transition:none}
+  .modal-box .btn:active,.ed-box .btn:active,.modal-box .iconbtn:active,.ed-box .iconbtn:active{transform:none}
+  @media (hover:hover) and (pointer:fine){
+    .btn:hover,.chip:hover,.iconbtn:hover{box-shadow:0 2px 10px rgba(0,0,0,.22)}
+    .modal-box .btn:hover,.ed-box .btn:hover,.modal-box .iconbtn:hover,.ed-box .iconbtn:hover{box-shadow:none}
+    .kpi:hover{box-shadow:0 4px 14px rgba(0,0,0,.28)}
+    #content .list>.card[data-id],#content .bill-row{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+    #content .bill-row{position:relative}
+    #content .list>.card[data-id]:hover,#content .bill-row:hover{transform:scale(1.015);box-shadow:0 10px 28px rgba(0,0,0,.38);z-index:2}
+  }
+  @media (hover:hover) and (pointer:fine) and (min-width:1180px){
+    #content .list>.card[data-id]:hover,#content .bill-row:hover{transform:scale(1.03)}
+  }
+}
 </style>
 </head>
 <body>
@@ -1124,6 +1152,7 @@ let toastTimer;
 function toast(msg, isErr){
   let t=$('#toast'); if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
   t.className='toast'+(isErr?' err':''); t.textContent=msg; t.style.display='block';
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){ void t.offsetWidth; t.classList.add('m-in'); }
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display='none', isErr?5000:2200);
 }
 function fail(e){ console.error(e); toast(e.message||String(e), true); }
@@ -4499,6 +4528,98 @@ function guessQty(n){
 const Demo = { call(){ return Promise.resolve({ok:false, error:'ยังไม่ได้ตั้งค่า API_URL'}); } };
 
 if(S.token) bootFast(); else boot();
+
+/* =========================================================
+ * Motion — เล่นเฉพาะตอนข้อมูลมาครั้งแรก และตอนผู้ใช้เปลี่ยนแท็บ/ตัวกรอง
+ * ไม่เล่นตอนบันทึก / ซิงก์อัตโนมัติ / วาดหน้าใหม่ตามรอบ; ผู้ใช้ตั้ง "ลดการเคลื่อนไหว" = ข้ามทั้งหมด
+ * ========================================================= */
+const MOTION=(function(){
+  const on=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+  const st={kind:'view', at:Date.now(), first:true, kpi:{}, n:{}, detailAt:0};
+  if(!on) return {on:false, arm:function(){}, st:st};
+  const fresh=()=> !!st.kind && Date.now()-st.at < (st.first?60000:15000);
+  function arm(kind){ if(kind==='filter' && st.kind==='view' && fresh()) return; st.kind=kind; st.at=Date.now(); if(kind!=='view') st.first=false; }
+  const ease=t=>1-Math.pow(1-t,4);
+  const NUM=/\d[\d,]*(?:\.\d+)?/g;
+  function countUp(el, off){ off=off||0;
+    const fin=el.textContent, parts=[]; let m; NUM.lastIndex=0;
+    while((m=NUM.exec(fin))) parts.push({i:m.index, len:m[0].length, v:parseFloat(m[0].replace(/,/g,'')), dec:(m[0].split('.')[1]||'').length, comma:m[0].indexOf(',')>=0});
+    if(!parts.length || parts.every(x=>!(x.v>0))) return;
+    const build=t=>{ let out='', pos=0;
+      parts.forEach(x=>{ let v=(x.v*t).toFixed(x.dec);
+        if(x.comma){ const a=v.split('.'); a[0]=a[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); v=a.join('.'); }
+        out+=fin.slice(pos,x.i)+v; pos=x.i+x.len; });
+      return out+fin.slice(pos); };
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; el.textContent=fin; delete el._mFinal; };
+    el._mFinal=fin; el.textContent=build(0);
+    const wait=Math.max(0,250-off), skip=Math.max(0,off-250);
+    if(skip) el.textContent=build(ease(Math.min(1,skip/1600)));
+    setTimeout(()=>{ const t0=performance.now()-skip;
+      (function step(now){ if(done) return; const t=Math.min(1,(now-t0)/1600); if(t>=1){ finish(); return; } el.textContent=build(ease(t)); requestAnimationFrame(step); })(t0);
+    }, wait);
+    setTimeout(finish, Math.max(0,250+1600+150-off));   // สำรอง: เบราว์เซอร์หยุด requestAnimationFrame ตอนแอปอยู่เบื้องหลัง
+  }
+  function tag(els, cls, ms, off){
+    els.forEach((e,i)=>{ e.style.setProperty('--mi', Math.min(i,11)); if(off) e.style.setProperty('--mo', off+'ms'); e.classList.add(cls); });
+    setTimeout(()=>els.forEach(e=>{ e.classList.remove(cls); e.style.removeProperty('--mi'); e.style.removeProperty('--mo'); }), Math.max(0,ms-(off||0)));
+  }
+  const kpiText=b=>b._mFinal || b.textContent;
+  function play(c, kind, off){
+    const items=Array.prototype.slice.call(c.querySelectorAll('.list > .card, .bill-row, .sum, .twrap'));
+    const kpis=Array.prototype.slice.call(c.querySelectorAll('.kpi'));
+    const rv=(kind==='view' ? kpis.concat(items) : items).slice(0,48);
+    if(!rv.length && !(kind==='view' && kpis.length)) return 0;
+    tag(rv, 'm-rv', 3200, off);
+    const bars=Array.prototype.slice.call(c.querySelectorAll('.progress > i')).slice(0,48);
+    if(bars.length) tag(bars, 'm-bar', 3200, off);
+    kpis.forEach((k,i)=>{ const b=k.querySelector('b'); if(!b || b._mFinal) return;
+      if(kind==='view' || st.kpi[S.view+'|'+i]!==b.textContent) countUp(b, off); });
+    return rv.length || 1;
+  }
+  function scan(){
+    const c=document.getElementById('content'); if(!c) return;
+    // ป้ายตัวเลข: เด้งเฉพาะตอนจำนวนเปลี่ยน
+    const cur={};
+    document.querySelectorAll('#content .chip .n, #billN, #allocN').forEach(e=>{
+      const chip=e.closest('.chip');
+      const key=e.id || (S.view+'|'+(chip.dataset.st||chip.dataset.bt||chip.dataset.blg||chip.textContent.replace(/[\d,.\s]+/g,'')));
+      const v=e.textContent; cur[key]=v;
+      if(key in st.n && st.n[key]!==v && v!=='' && !e.classList.contains('m-pop')){ e.classList.add('m-pop'); setTimeout(()=>e.classList.remove('m-pop'), 700); }
+    });
+    Object.assign(st.n, cur);
+    if(fresh() && !c.querySelector('.loading')){
+      if(play(c, st.kind)){ st.last={kind:st.kind, at:Date.now(), view:S.view}; st.kind=''; st.first=false; }
+    } else if(st.last && st.last.view===S.view && Date.now()-st.last.at<1500 && !c.querySelector('.loading') && !c.querySelector('.m-rv')){
+      // หน้าเดิมถูกวาดซ้ำทันที (เช่น แสดงจากแคชแล้วข้อมูลจริงตามมา) → เล่นต่อจากจุดเดิม ไม่เริ่มใหม่
+      play(c, st.last.kind, Date.now()-st.last.at);
+    }
+    c.querySelectorAll('.kpi').forEach((k,i)=>{ const b=k.querySelector('b'); if(b) st.kpi[S.view+'|'+i]=kpiText(b); });
+    // แถบความคืบหน้าในหน้ารายละเอียด: เล่นครั้งเดียวตอนผู้ใช้เปิดใบ
+    if(st.detailAt && Date.now()-st.detailAt<15000){
+      const bars=Array.prototype.slice.call(document.querySelectorAll('#overlayRoot .progress > i'));
+      if(bars.length){ st.detailAt=0; st.detailPlayed=Date.now(); tag(bars, 'm-bar', 3200); }
+    } else if(st.detailPlayed && Date.now()-st.detailPlayed<1500 && !document.querySelector('#overlayRoot .m-bar')){
+      // หน้ารายละเอียดถูกวาดซ้ำทันที (โหลดประวัติตามมา) → เล่นต่อจากจุดเดิม
+      const bars=Array.prototype.slice.call(document.querySelectorAll('#overlayRoot .progress > i'));
+      if(bars.length) tag(bars, 'm-bar', 3200, Date.now()-st.detailPlayed);
+    }
+  }
+  let queued=false;
+  const kick=()=>{ if(queued) return; queued=true; Promise.resolve().then(()=>{ queued=false; try{ scan(); }catch(e){ console.warn('motion', e); } }); };
+  function start(){
+    const mo=new MutationObserver(kick);
+    ['content','overlayRoot','btnBillFab','btnAllocFab'].forEach(id=>{ const e=document.getElementById(id); if(e) mo.observe(e, {childList:true, subtree:true, characterData:true}); });
+    document.addEventListener('click', e=>{ const t=e.target; if(!t || !t.closest) return;
+      if(t.closest('.tab, #lgBtn')) arm('view');
+      else if(t.closest('#content .chip, #content .kpi, #content .seg button, #dupBanner, .ddp .ls')) arm('filter');
+      if(t.closest('#content .card[data-id]')) st.detailAt=Date.now();
+    }, true);
+    kick();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+  return {on:true, arm:arm, st:st, scan:scan};
+})();
 </script>
 </body>
 </html>
