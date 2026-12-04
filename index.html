@@ -97,7 +97,11 @@ body.view-blogger .fab{display:none}
 .br-dates input{width:auto;min-width:150px}
 .br-note{margin:0 0 4px}
 .date-flt{align-items:center;gap:8px}
-.date-flt select,.date-flt input{width:auto;flex:0 1 auto;min-width:140px}
+.filters.date-flt select{flex:0 0 auto;width:150px}
+.filters.date-flt input{flex:0 0 auto;width:158px}
+.date-flt .btn{padding:7px 12px}
+@media (max-width:560px){ .filters.date-flt input{flex:1 1 120px;width:auto} .filters.date-flt select{flex:1 1 100%;width:auto;max-width:none} }
+.br-dates input{flex:0 0 auto;width:158px;min-width:0}
 .date-flt span{color:var(--muted);font-size:13px}
 .br-lbl{align-self:center;font-size:12px;color:var(--muted);margin-right:2px}
 .more-row{display:flex;justify-content:center;margin:12px 0}
@@ -1873,6 +1877,21 @@ function blCard(o){
 }
 
 /** skip = ชื่อตัวกรองที่ไม่ต้องใช้ (ใช้นับจำนวนในดรอปดาวน์ลูกค้า/แบรนด์ ตามตัวกรองอื่นที่เลือกอยู่) */
+/** ช่วงวันที่ 2 ช่อง: เลือกวันเริ่มแล้วพาไปเปิดปฏิทิน "ถึง" ทันที — โหลดข้อมูลเมื่อได้ครบทั้งสองวัน (หรือล้างวัน) */
+function rangePick(a, b, cur, apply){
+  if(!a || !b) return;
+  const ok=v=>/^\d{4}-\d{2}-\d{2}$/.test(v) && v>='2000';
+  const go=()=>{ const x=ok(a.value)?a.value:'', y=ok(b.value)?b.value:''; if(x!==(cur.from||'') || y!==(cur.to||'')) apply(x,y); };
+  b.min=ok(a.value)?a.value:'';
+  a.onchange=()=>{
+    if(!a.value){ go(); return; }
+    if(!ok(a.value)) return;                                   // กำลังพิมพ์ปีอยู่
+    b.min=a.value; if(b.value && b.value<a.value) b.value='';
+    b.focus(); try{ b.showPicker(); }catch(e){}
+  };
+  b.onchange=()=>{ if(!b.value || ok(b.value)) go(); };
+  b.onblur=()=>{ if(ok(a.value) && ok(b.value)) go(); };     // ปิดปฏิทิน "ถึง" โดยใช้วันเดิม
+}
 const PO_DATE_FIELDS=[['created_at','วันที่รับ P.O.'],['due_date','กำหนดส่ง'],['ship_date','วันที่ส่ง']];
 function filteredPos(skip){
   const f=Object.assign({}, S.filter, skip ? {[skip]:''} : {}), t=S.today, w=addDays(t,warnDays());
@@ -1959,8 +1978,8 @@ function renderList(){
   $$('.kpi').forEach(b=>b.onclick=()=>{ f.due=b.dataset.due; if(f.due||f.status!=='ALL') f.status='OPEN'; renderList(); });
   $$('.chip').forEach(b=>b.onclick=()=>{ if(f.status!==b.dataset.st) S.allocSel={}; f.status=b.dataset.st; f.due=''; renderList(); });
   const sa=$('#selAll'); if(sa) sa.onchange=()=>{ list.forEach(p=>{ if(sa.checked) S.allocSel[p.id]=true; else delete S.allocSel[p.id]; }); renderList(); };
-  const dfs=()=>{ f.dfield=$('#fDf').value; f.dfrom=$('#fDa').value; f.dto=$('#fDb').value; renderList(); };
-  ['fDf','fDa','fDb'].forEach(id=>{ const el=$('#'+id); if(el) el.onchange=dfs; });
+  $('#fDf').onchange=()=>{ f.dfield=$('#fDf').value; if(f.dfrom||f.dto) renderList(); };
+  rangePick($('#fDa'), $('#fDb'), {from:f.dfrom, to:f.dto}, (a,b)=>{ f.dfrom=a; f.dto=b; renderList(); });
   const dx=$('#fDx'); if(dx) dx.onclick=()=>{ f.dfrom=''; f.dto=''; renderList(); };
   const q=$('#q'); q.oninput=()=>{ f.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ renderList(); const n=$('#q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
   $('#fCust').onclick=e=>ddToggle(e.currentTarget,{title:'เลือกลูกค้า', opts:customerOpts('ลูกค้าทั้งหมด', filteredPos('customer')), cur:f.customer, onPick:v=>{ f.customer=v; renderList(); }});
@@ -2463,7 +2482,7 @@ async function renderBills(){
   c.innerHTML=html; bindBillTabs();
   $$('[data-brg]').forEach(b=>b.onclick=()=>{ f.range=b.dataset.brg; f.sel={};
     if(f.range==='custom' && !f.from){ f.from=S.today.slice(0,7)+'-01'; f.to=S.today; } renderBills(); });
-  ['bFrom','bTo'].forEach(id=>{ const el=$('#'+id); if(el) el.onchange=()=>{ f[id==='bFrom'?'from':'to']=el.value; f.sel={}; renderBills(); }; });
+  rangePick($('#bFrom'), $('#bTo'), {from:f.from, to:f.to}, (a,b)=>{ f.from=a; f.to=b; f.sel={}; renderBills(); });
   const bm=$('#bMore'); if(bm) bm.onclick=()=>billHistLoad(true);
   const bq=$('#bq'); bq.oninput=()=>{ f.q=bq.value; clearTimeout(bq._t); bq._t=setTimeout(()=>{ renderBills(); const n=$('#bq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
   const sa=$('#bSelAll'); if(sa) sa.onchange=()=>{ list.forEach(b=>{ if(sa.checked) f.sel[b.id]=true; else delete f.sel[b.id]; }); renderBills(); };
