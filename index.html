@@ -1071,6 +1071,24 @@ body::after{opacity:.035}
 .day.has{background:linear-gradient(180deg,rgba(220,226,232,calc(var(--h)*.22 + .04)),rgba(220,226,232,calc(var(--h)*.07 + .02)))}
 .day.inr{background:rgba(255,255,255,.08)}
 .s3{background:#cfd6de}
+/* Glassy (4 ธ.ค.): แสงเทา-เงินนุ่ม ๆ นิ่งอยู่หลังหน้า ให้กระจกมีอะไรสะท้อน + เส้นแสงขอบบน + เบลอหลังแผง */
+.aura{display:block;filter:blur(90px)}
+.aura i{animation:none!important;opacity:.22}
+.aura i:nth-child(1){background:radial-gradient(circle,#8d96a3,transparent 68%)}
+.aura i:nth-child(2){background:radial-gradient(circle,#59616c,transparent 66%)}
+.aura i:nth-child(3){background:radial-gradient(circle,#4a5058,transparent 66%)}
+.aura i:nth-child(4){background:radial-gradient(circle,#c9d0d8,transparent 62%);opacity:.08}
+.kpi,.card,.panel,.bl-sync,.bcard,.login-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035) 55%,rgba(255,255,255,.03)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 40%,rgba(255,255,255,.05)) border-box;
+  border:1px solid transparent;
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.kpi:hover,.bcard:hover{background:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.045)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 40%,rgba(255,255,255,.06)) border-box}
+.kpi,.panel,.bl-sync,.login-card,.tabs,.seg{-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%)}
+.sheet,.modal-box{background:linear-gradient(180deg,rgba(32,34,38,.9),rgba(18,19,22,.92));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  border-color:rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.card.due-over,.card.due-today,.card.due-soon{border-left-width:1px}
 </style>
 </head>
 <body>
