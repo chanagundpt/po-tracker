@@ -599,7 +599,8 @@ body.has-overlay .fab-alloc,body:has(.modal) .alloc-menu{display:none}
 .ed-total b{font-size:17px}
 /* ---- editor ---- */
 .modal-box.xwide{max-width:min(1400px,95vw)}
-.ed-row{grid-template-columns:128px 118px 96px minmax(140px,1fr) 70px 130px 32px}
+.ed-row{grid-template-columns:minmax(92px,128px) minmax(84px,118px) minmax(80px,96px) minmax(120px,1fr) minmax(56px,70px) minmax(90px,130px) 32px}
+.modal-body{grid-template-columns:minmax(0,1fr)}
 /* หน้าแก้ไขรายการสินค้า: กว้างเกือบเต็มจอ ให้ชื่อสินค้าได้พื้นที่มากที่สุด บาร์โค้ด 13 หลักแสดงครบ */
 .modal-box.ed-box{max-width:min(1640px,97vw)}
 @media (min-width:761px){
@@ -5546,11 +5547,11 @@ const MOTION=(function(){
     const finish=()=>{ if(done) return; done=true; el.textContent=fin; delete el._mFinal; };
     el._mFinal=fin; el.textContent=build(0);
     const wait=Math.max(0,250-off), skip=Math.max(0,off-250);
-    if(skip) el.textContent=build(ease(Math.min(1,skip/1600)));
+    if(skip) el.textContent=build(ease(Math.min(1,skip/1100)));
     setTimeout(()=>{ const t0=performance.now()-skip;
-      (function step(now){ if(done) return; const t=Math.min(1,(now-t0)/1600); if(t>=1){ finish(); return; } el.textContent=build(ease(t)); requestAnimationFrame(step); })(t0);
+      (function step(now){ if(done) return; const t=Math.min(1,(now-t0)/1100); if(t>=1){ finish(); return; } el.textContent=build(ease(t)); requestAnimationFrame(step); })(t0);
     }, wait);
-    setTimeout(finish, Math.max(0,250+1600+150-off));   // สำรอง: เบราว์เซอร์หยุด requestAnimationFrame ตอนแอปอยู่เบื้องหลัง
+    setTimeout(finish, Math.max(0,250+1100+150-off));   // สำรอง: เบราว์เซอร์หยุด requestAnimationFrame ตอนแอปอยู่เบื้องหลัง
   }
   function tag(els, cls, ms, off){
     els.forEach((e,i)=>{ e.style.setProperty('--mi', Math.min(i,11)); if(off) e.style.setProperty('--mo', off+'ms'); e.classList.add(cls); });
