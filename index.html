@@ -1117,6 +1117,8 @@ function itemSummary(items){
   return s;
 }
 function itemsOf(poId){ return S.items.filter(i=>i.po_id===poId); }
+/** ตัวตนของสินค้าในลำดับนั้น (ส่งไปกับ updateItems ให้เซิร์ฟเวอร์เช็กว่าลำดับเดิมยังเป็นสินค้าตัวเดิม) */
+function itemChk(it){ return String(it.barcode==null?'':it.barcode)+'|'+String(it.name==null?'':it.name); }
 
 /* =========================================================
  * API transport
@@ -2838,7 +2840,7 @@ async function abSave(B){
   if(B.short) { toast('ยังมีสินค้าที่คงเหลือติดลบ — แก้จำนวนก่อนบันทึก', true); return; }
   const ch=Object.keys(B.val).filter(k=>B.val[k]!==B.orig[k]); if(!ch.length) return;
   if(!B.stock && !await confirmBox('ยังไม่มีสต๊อก JST', 'ระบบยังดึงสต๊อก JST ไม่ได้ จึงตรวจของไม่พอให้ไม่ได้ — บันทึกต่อหรือไม่?', 'บันทึกต่อ')) return;
-  const byPo={}; ch.forEach(k=>{ const c=B.cells[k]; (byPo[c.po.id]=byPo[c.po.id]||[]).push({line:c.it.line, qty_ready:B.val[k]}); });
+  const byPo={}; ch.forEach(k=>{ const c=B.cells[k]; (byPo[c.po.id]=byPo[c.po.id]||[]).push({line:c.it.line, qty_ready:B.val[k], chk:itemChk(c.it)}); });
   const btn=$('#abSave',B.md.el); btn.disabled=true;
   const ids=Object.keys(byPo); let ok=0; const bad=[];
   for(const id of ids){
@@ -2847,7 +2849,7 @@ async function abSave(B){
     catch(e){ const po=B.pos.find(x=>x.id===id); bad.push((po?po.po_no:id)+': '+e.message); }
   }
   render();
-  if(bad.length){ toast('บันทึกได้ '+ok+'/'+ids.length+' P.O. — ไม่สำเร็จ: '+bad.join(', '), true); abUpdate(B); return; }
+  if(bad.length){ toast('บันทึกได้ '+ok+'/'+ids.length+' P.O. — ไม่สำเร็จ: '+bad.join(', '), true); abUpdate(B); load(true); return; }
   B.md.close(); toast('บันทึกจำนวนพร้อมส่งแล้ว '+ok+' P.O.');
 }
 
@@ -2899,12 +2901,15 @@ async function importAllocUpload(file){
     if(!it){ warn.push('P.O. '+po.po_no+' ไม่มีลำดับ '+line); return; }
     const bc=iBc>=0 ? String(row[iBc]).trim() : '';
     if(bc && it.barcode && bc!==String(it.barcode)){ warn.push('P.O. '+po.po_no+' #'+line+' บาร์โค้ดไม่ตรงกับในระบบ — ข้าม'); return; }
+    // สินค้าไม่มีบาร์โค้ดใน P.O. → เทียบจำนวนสั่งแทน (กันรายการถูกแก้/เรียงใหม่หลังดึงไฟล์)
+    const iQ=col('จำนวนสั่ง');
+    if(!it.barcode && iQ>=0 && String(row[iQ]).trim()!=='' && Number(row[iQ])!==Number(it.qty)){ warn.push('P.O. '+po.po_no+' #'+line+' จำนวนสั่งไม่ตรงกับในระบบ (รายการอาจถูกแก้หลังดึงไฟล์) — ข้าม'); return; }
     const raw=String(row[iV]).replace(/,/g,'').trim();
     if(raw!=='' && (isNaN(Number(raw)) || Number(raw)<0)){ warn.push('P.O. '+po.po_no+' #'+line+' จำนวนไม่ถูกต้อง: '+raw); return; }
     const v = raw==='' ? '' : String(Math.floor(Number(raw)));
     const cur = it.qty_ready===''||it.qty_ready==null ? '' : String(Number(it.qty_ready));
     const nv = iN>=0 ? excelText(row[iN]) : null, nc=String(it.item_note||'').trim();
-    const u={line:it.line}, msg=[];
+    const u={line:it.line, chk:itemChk(it)}, msg=[];
     if(v!==cur){
       u.qty_ready=v; msg.push('พร้อมส่ง '+(cur===''?'ยังไม่เช็ค':num(cur))+' → <b>'+(v===''?'ยังไม่เช็ค':num(v))+'</b> / '+num(it.qty));
       if(v!=='' && Number(v)>Number(it.qty)) warn.push('P.O. '+po.po_no+' #'+line+' พร้อมส่ง '+num(v)+' มากกว่าจำนวนสั่ง '+num(it.qty));
@@ -2933,7 +2938,7 @@ async function importAllocUpload(file){
       catch(e){ bad.push(g.po.po_no+': '+e.message); }
     }
     md.close(); render();
-    if(bad.length) toast('อัปเดตได้ '+ok+'/'+groups.length+' P.O. — ไม่สำเร็จ: '+bad.join(', '), true);
+    if(bad.length){ toast('อัปเดตได้ '+ok+'/'+groups.length+' P.O. — ไม่สำเร็จ: '+bad.join(', '), true); load(true); }
     else toast('อัปเดตจำนวนพร้อมส่งแล้ว '+ok+' P.O. ('+total+' รายการ)');
   };
 }
@@ -3452,7 +3457,9 @@ function saveItems(updates, msg){
   });
   syncItems(po.id, next); renderDetail();
   if(msg) toast(msg);
-  return bgCall('updateItems',{id:po.id, items:updates}, items=>syncItems(po.id, items), ()=>{ syncItems(po.id, before); renderDetail(); });
+  const send=updates.map(u=>{ const it=before.find(i=>String(i.line)===String(u.line)); return it ? Object.assign({chk:itemChk(it)}, u) : u; });
+  return bgCall('updateItems',{id:po.id, items:send}, items=>syncItems(po.id, items),
+    ()=>{ syncItems(po.id, before); renderDetail(); refreshDetail().catch(()=>{}); });
 }
 
 function addNote(){
