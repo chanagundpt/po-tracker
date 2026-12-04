@@ -1023,25 +1023,25 @@ body.lay-board .fab-alloc,body.lay-board .fab-bill{display:none}
  * เปลี่ยนเฉพาะสี/พื้นหลัง — ทับธีม Espresso ด้านบน ไม่แตะเลย์เอาต์/ขนาด
  * ========================================================= */
 :root{
-  --bg:#0c0d0f; --card:#17191c; --ink:#eceef1; --muted:#9ba1a9; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14); --soft:#202328;
-  --accent:#cfd6de; --accent-ink:#111316; --accent-soft:rgba(207,214,222,.12);
-  --cream:#e9ecef; --cream-ink:#111316; --faint:#6b7179;
+  --bg:#0c0d0f; --card:#17191c; --ink:#dde1e6; --muted:#9ba1a9; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14); --soft:#202328;
+  --accent:#b9c1ca; --accent-ink:#111316; --accent-soft:rgba(207,214,222,.12);
+  --cream:#c3c8cf; --cream-ink:#111316; --faint:#6b7179;
   --glass:rgba(255,255,255,.04); --glass2:rgba(255,255,255,.075);
   --goldline:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.09));
   --glassfill:linear-gradient(rgba(255,255,255,.045),rgba(255,255,255,.045));
 }
 html{background:#0b0c0e}
 body::before{background:
-  radial-gradient(1200px 700px at 12% -10%,rgba(150,158,170,.20),transparent 60%),
-  radial-gradient(1000px 800px at 100% 0%,rgba(110,118,130,.12),transparent 60%),
-  linear-gradient(180deg,#1c1e22 0%,#121316 45%,#0a0b0d 100%)}
+  radial-gradient(1200px 700px at 12% -10%,rgba(150,158,170,.10),transparent 60%),
+  radial-gradient(1000px 800px at 100% 0%,rgba(110,118,130,.06),transparent 60%),
+  linear-gradient(180deg,#16181b 0%,#101114 45%,#0a0b0d 100%)}
 body::after{opacity:.035}
 .aura{display:none}
 .top{background:rgba(16,17,20,.72);box-shadow:0 10px 40px -24px rgba(0,0,0,.8)}
 .tabs{background:rgba(0,0,0,.28)}
-.tab-pill{background:linear-gradient(180deg,#f3f5f7,#dfe3e8);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 #fff}
+.tab-pill{background:linear-gradient(180deg,#cdd2d8,#b4bac2);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .tab.on .cnt{background:rgba(17,19,22,.1)}
-.btn.primary,.fab{background:linear-gradient(180deg,#f3f5f7,#d9dee4);color:var(--cream-ink);box-shadow:0 8px 24px -8px rgba(0,0,0,.5),inset 0 1px 0 #fff}
+.btn.primary,.fab{background:linear-gradient(180deg,#cdd2d8,#b2b8c0);color:var(--cream-ink);box-shadow:0 8px 24px -8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
 .fab-alloc,.fab-bill{background:rgba(22,24,27,.9);color:var(--ink);border-color:rgba(255,255,255,.28)}
 .chip.red.on{color:#111316}
 .ddp{background:#1b1d21}
@@ -1051,11 +1051,11 @@ body::after{opacity:.035}
   box-shadow:0 14px 34px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
 .card{border-left-width:1px}
 .kpi:hover,.bcard:hover{background:rgba(255,255,255,.06)}
-.kpi.gold b,.kpis .kpi:not(.red):not(.orange):not(.yellow):not(.green):not(.gray) b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#f3f5f7}
-.kpi span{color:#c9ced5}
-.kpi.on{box-shadow:0 0 0 1.5px rgba(230,234,238,.75),0 14px 34px -22px rgba(0,0,0,.8)}
+.kpi.gold b,.kpis .kpi:not(.red):not(.orange):not(.yellow):not(.green):not(.gray) b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#e2e5e9}
+.kpi span{color:#b9bfc7}
+.kpi.on{box-shadow:0 0 0 1.5px rgba(200,206,214,.55),0 14px 34px -22px rgba(0,0,0,.8)}
 .panel.review.notpo{background:var(--red-soft);border-color:var(--red)}
-.mini-steps i.on,.step.done .dot{background:linear-gradient(180deg,#eef1f4,#c4cbd3)}
+.mini-steps i.on,.step.done .dot{background:linear-gradient(180deg,#c9ced5,#a7aeb7)}
 .step.done .dot{color:#111316}
 .bulk-bar{background:rgba(20,22,25,.94);border-top-color:rgba(255,255,255,.2)}
 .overlay,.modal{background:rgba(0,0,0,.58)}
@@ -1067,24 +1067,24 @@ body::after{opacity:.035}
 .col.drop{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.3)}
 .slot{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
 .t-row:hover,.ship:hover{background:rgba(255,255,255,.035)}
-.spark i{background:linear-gradient(180deg,rgba(230,234,238,.85),rgba(230,234,238,.2))}
+.spark i{background:linear-gradient(180deg,rgba(200,206,214,.7),rgba(200,206,214,.15))}
 .day.has{background:linear-gradient(180deg,rgba(220,226,232,calc(var(--h)*.22 + .04)),rgba(220,226,232,calc(var(--h)*.07 + .02)))}
 .day.inr{background:rgba(255,255,255,.08)}
 .s3{background:#cfd6de}
 /* Glassy (4 ธ.ค.): แสงเทา-เงินนุ่ม ๆ นิ่งอยู่หลังหน้า ให้กระจกมีอะไรสะท้อน + เส้นแสงขอบบน + เบลอหลังแผง */
 .aura{display:block;filter:blur(90px)}
-.aura i{animation:none!important;opacity:.22}
+.aura i{animation:none!important;opacity:.1}
 .aura i:nth-child(1){background:radial-gradient(circle,#8d96a3,transparent 68%)}
 .aura i:nth-child(2){background:radial-gradient(circle,#59616c,transparent 66%)}
 .aura i:nth-child(3){background:radial-gradient(circle,#4a5058,transparent 66%)}
 .aura i:nth-child(4){background:radial-gradient(circle,#c9d0d8,transparent 62%);opacity:.08}
 .kpi,.card,.panel,.bl-sync,.bcard,.login-card{
-  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035) 55%,rgba(255,255,255,.03)) padding-box,
-    linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 40%,rgba(255,255,255,.05)) border-box;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.028) 55%,rgba(255,255,255,.024)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05) 40%,rgba(255,255,255,.045)) border-box;
   border:1px solid transparent;
   box-shadow:0 18px 40px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
-.kpi:hover,.bcard:hover{background:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.045)) padding-box,
-    linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 40%,rgba(255,255,255,.06)) border-box}
+.kpi:hover,.bcard:hover{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.035)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 40%,rgba(255,255,255,.05)) border-box}
 .kpi,.panel,.bl-sync,.login-card,.tabs,.seg{-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%)}
 .sheet,.modal-box{background:linear-gradient(180deg,rgba(32,34,38,.9),rgba(18,19,22,.92));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
   border-color:rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
