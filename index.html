@@ -900,12 +900,17 @@ function screenSibling(po){
 }
 async function runScreening(){
   if(SCREEN_BUSY || !S.user || MODE==='none') return;
-  const todo=S.pos.filter(p=>p.file_url && screenStale(p) && !SCREEN_DONE.has(p.id) && !['DELETED','SUPERSEDED','CANCELLED','SHIPPED'].includes(p.status)).slice(0,15);
-  if(!todo.length) return;
+  const stale=()=>S.pos.filter(p=>p.file_url && screenStale(p) && !SCREEN_DONE.has(p.id) && !['DELETED','SUPERSEDED','CANCELLED','SHIPPED'].includes(p.status));
+  if(!stale().length) return;
   SCREEN_BUSY=true;
-  await loadScreenRules();
-  let moved=0, flagged=0;
+  let moved=0, flagged=0, todo=[];
   try{
+    // ทุกเครื่องที่เปิดแอปตรวจชุดเดียวกัน → ถามผลล่าสุดจากเซิร์ฟเวอร์ก่อน (เครื่องอื่นอาจตรวจไปแล้ว) แล้วสุ่มลำดับ
+    // เปลี่ยนเกณฑ์ครั้งหนึ่งจะได้ไม่โหลด PDF ใบเดียวกันซ้ำทุกเครื่อง
+    try{ const sc={}; (await call('list',{})).pos.forEach(p=>{ sc[p.id]=p.screen||''; });
+      S.pos.forEach(p=>{ if(sc[p.id]!==undefined && sc[p.id]!==(p.screen||'')) p.screen=sc[p.id]; }); }catch(e){}
+    todo=stale().sort(()=>Math.random()-.5).slice(0,15);
+    if(todo.length) await loadScreenRules();
     for(const po of todo){
       SCREEN_DONE.add(po.id);
       let res; try{ res=await screenPdf(po); }catch(e){ console.warn('screen', po.po_no, e); continue; }
@@ -1300,7 +1305,10 @@ function showLogin(msg){
     btn.disabled=true; btn.innerHTML='<span class="spin"></span> กำลังเข้าสู่ระบบ…'; setLoginErr('');
     try{
       const remember=$('#lgRem',el).checked;
-      const r=await call('login',{username:u.value.trim(), password:pw.value, remember});
+      // dev = รหัสประจำเครื่องที่ได้ตอนเข้าสู่ระบบสำเร็จครั้งก่อน: คนอื่นเดารหัสผิดจนบัญชีถูกล็อก เครื่องนี้ยังเข้าได้
+      const dkey='po.dev.'+u.value.trim().toLowerCase();
+      const r=await call('login',{username:u.value.trim(), password:pw.value, remember, dev:store.get(dkey)||''});
+      if(r.dev) store.set(dkey, r.dev);
       S.token=r.token; if(remember) store.set('po.token',r.token); else sessSet('po.token',r.token);
       store.set('po.lastUser', u.value.trim());
       await startApp(Object.assign({}, r.boot, {me:r.me}));
