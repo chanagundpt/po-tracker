@@ -721,14 +721,14 @@ body.view-bill .fab{display:none}
 
 /* ---------- Motion (เพิ่มเฉพาะการเคลื่อนไหว ไม่แตะสี/ขนาด/เลย์เอาต์) ---------- */
 @media (prefers-reduced-motion:no-preference){
-  .m-rv{animation:mRv 1.15s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--mi,0)*90ms - var(--mo,0ms))}
-  @keyframes mRv{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
-  .m-bar{transform-origin:left center;animation:mBarX 1.6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.35s + var(--mi,0)*90ms - var(--mo,0ms))}
+  .m-rv{animation:mRv .8s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--mi,0)*55ms - var(--mo,0ms))}
+  @keyframes mRv{from{opacity:0;transform:translate3d(0,14px,0)}}
+  .m-bar{transform-origin:left center;animation:mBarX 1.1s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(.2s + var(--mi,0)*45ms - var(--mo,0ms))}
   @keyframes mBarX{from{transform:scaleX(0)}}
   .m-pop{display:inline-block;animation:mPop .6s cubic-bezier(.34,1.56,.64,1)}
   @keyframes mPop{from{transform:scale(.55)}}
   .toast.m-in{animation:mToast .75s cubic-bezier(.16,1,.3,1) backwards}
-  @keyframes mToast{from{opacity:0;transform:translate(-50%,24px);filter:blur(8px)}}
+  @keyframes mToast{from{opacity:0;transform:translate(-50%,16px) scale(.98)}}
   .btn,.tab,.chip,.kpi,.iconbtn,.fab,.seg button{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease,filter .35s ease}
   .btn:active,.tab:active,.chip:active,.kpi:active,.iconbtn:active,.fab:active,.seg button:active{transform:scale(.97)}
   /* ปุ่มในหน้าต่างกรอกข้อมูล (กดถี่) — ไม่ใส่ */
@@ -988,12 +988,12 @@ body.lay-board .fab-alloc,body.lay-board .fab-bill{display:none}
 #shipNote .alert{margin-bottom:12px}
 
 @media (prefers-reduced-motion:no-preference){
-  .flow .bar i{animation:barX 1.4s var(--ease) both .3s}
+  .m-rv .flow .bar i{animation:barX 1.1s cubic-bezier(.22,1,.36,1) both .3s}
   @keyframes barX{from{transform:scaleX(0)}}
-  .spark i{animation:growY 1.2s var(--ease) both;animation-delay:calc(var(--i)*35ms + .25s)}
+  .m-rv .spark i{animation:growY 1.1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*30ms + .25s)}
   @keyframes growY{from{transform:scaleY(0)}}
-  .ship{animation:shipIn .6s var(--ease) both;animation-delay:calc(var(--i)*40ms)}
-  @keyframes shipIn{from{opacity:0;transform:translateY(8px)}}
+  .m-rv .ship,.mo-user .ship{animation:shipIn .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*55ms)}
+  @keyframes shipIn{from{opacity:0;transform:translate3d(0,14px,0)}}
 }
 @media (prefers-reduced-motion:reduce){ .aura i,.day.wait::after{animation:none!important} }
 
@@ -1089,6 +1089,57 @@ body::after{opacity:.035}
 .sheet,.modal-box{background:linear-gradient(180deg,rgba(32,34,38,.9),rgba(18,19,22,.92));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
   border-color:rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
 .card.due-over,.card.due-today,.card.due-soon{border-left-width:1px}
+
+/* =========================================================
+ * Motion มาตรฐาน (4 ธ.ค.) — แคปซูลไหล / ขนาดเท่ากัน / ป๊อปอัป — ไม่แตะสีหรือเลย์เอาต์ของธีม Graphite
+ * ========================================================= */
+.gl{position:relative}
+.gp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:0}
+.gp>i{position:absolute;inset:0;display:block}
+.tabs .tab-pill,.seg>.pill{display:none}
+.tabs>.gp>i{background:linear-gradient(180deg,#cdd2d8,#b4bac2);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.seg>.gp>i{background:var(--glass2);border:1px solid var(--line2);border-radius:9px}
+.seg.gl>button.on{background:none;box-shadow:none}
+.chips>.gp>i{background:var(--cream);border-radius:999px}
+.chips>.gp>i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--red);opacity:0}
+.chips>.gp.red>i::after{opacity:1}
+.chips.gl>.chip{position:relative;z-index:1}
+.chips.gl>.chip.on{background:transparent;border-color:transparent}
+.kpis>.gp>i{border-radius:var(--r);box-shadow:0 0 0 1.5px rgba(200,206,214,.55)}
+.kpis.gl>.kpi{z-index:1}
+.kpis.gl>.kpi.on{box-shadow:0 18px 40px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.kpis.gl>.kpi.on:hover{transform:none}
+.ab-tabs>.gp>i{border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px}
+.ab-tabs.gl>.ab-tab{position:relative;z-index:1}
+.ab-tabs.gl>.ab-tab.on{background:transparent;border-color:transparent}
+/* ตัวที่เลือกโปร่งพื้นทันที (แคปซูลเป็นพื้นแทน) — ไม่ให้พื้นเดิมจางหายซ้อนกับแคปซูล */
+.chips.gl>.chip,.ab-tabs.gl>.ab-tab,.kpis.gl>.kpi{transition:none}
+@media (prefers-reduced-motion:no-preference){
+  .gp{will-change:transform}
+  .chips>.gp>i::after{transition:opacity .6s ease}
+  .tab,.seg>button,.chips.gl>.chip,.ab-tabs.gl>.ab-tab{transition:color .6s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  .kpis.gl>.kpi{transition:transform .45s var(--ease)}
+  .modal{animation:moFade .28s ease both}
+  .modal>.modal-box{animation:moUp .5s cubic-bezier(.22,1,.36,1) both}
+  @keyframes moFade{from{opacity:0}}
+  @keyframes moUp{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}}
+  .modal [data-pane]:not(.hidden){animation:moPane .7s cubic-bezier(.22,1,.36,1) .05s backwards}
+  @keyframes moPane{from{opacity:0;transform:translate3d(0,8px,0)}}
+}
+/* ของในแถวเดียวกันสูงเท่ากัน: คอม 42px / มือถือ 44px */
+.filters>input,.filters>select,.filters>.dd,.filters>.btn,.filters>.seg,.br-dates input{height:42px}
+.filters>.seg{align-items:stretch}
+.filters>.seg>button{display:flex;align-items:center;justify-content:center}
+.pick-bar .btn,.pick-bar .print-orient{height:40px}
+/* ฟอร์ม 2 คอลัมน์: ป้ายชื่อบรรทัดเดียว ตรงแนว + ช่องในแถวเดียวกันสูงเท่ากัน */
+.step-actions>.btn{height:42px;padding-top:0;padding-bottom:0}
+.grid2>.f{align-content:start}
+.grid2>.f>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid2>.f>input:not([type=checkbox]):not([type=radio]):not([type=file]),.grid2>.f>select,.grid2>.f>.pick,.grid2>.f>.doc-toggle{height:42px;min-height:0}
+@media (max-width:640px){
+  .filters>input,.filters>select,.filters>.dd,.filters>.btn,.filters>.seg,.br-dates input,.pick-bar .btn,.pick-bar .print-orient,
+  .grid2>.f>input:not([type=checkbox]):not([type=radio]):not([type=file]),.grid2>.f>select,.grid2>.f>.pick,.grid2>.f>.doc-toggle,.step-actions>.btn{height:44px}
+}
 </style>
 </head>
 <body>
@@ -1102,7 +1153,7 @@ body::after{opacity:.035}
     <button class="iconbtn" id="btnSettings" title="ข้อมูลสินค้า / ลูกค้า / แบรนด์"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="iconbtn" id="btnUser" title="บัญชีของฉัน"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="userName"></span></button>
   </div>
-  <nav class="tabs"><span class="tab-pill" aria-hidden="true"></span><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
+  <nav class="tabs"><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
 </header>
 <main id="content"><div class="loading"><span class="spin"></span> กำลังโหลด…</div></main>
 <button class="fab fab-bill" id="btnBillFab" hidden>🧾 ออกบิล <span class="n" id="billN"></span></button>
@@ -2045,7 +2096,7 @@ function renderList(){
         .map(([key,lbl,n,cls])=>`<button class="chip ${cls||''} ${f.status===key?'on':''}" data-st="${key}">${h(lbl)}<span class="n">${n}</span></button>`).join('')}
     </div>
     <div class="filters">
-      <div class="seg lay-seg" id="laySeg"><span class="pill"></span><button type="button" data-lay="board" class="${S.layout==='board'?'on':''}">▦ บอร์ด</button><button type="button" data-lay="list" class="${S.layout!=='board'?'on':''}">☰ รายการ</button></div>
+      <div class="seg lay-seg" id="laySeg"><button type="button" data-lay="board" class="${S.layout==='board'?'on':''}">▦ บอร์ด</button><button type="button" data-lay="list" class="${S.layout!=='board'?'on':''}">☰ รายการ</button></div>
       <input id="q" type="search" placeholder="🔎 ค้นหา เลข P.O. / ลูกค้า / บาร์โค้ด / ชื่อสินค้า" value="${h(f.q)}">
       ${ddHtml('fCust', f.customer||'ลูกค้าทั้งหมด', !!f.customer)}
       ${ddHtml('fBrand', f.brand||'แบรนด์ทั้งหมด', !!f.brand)}
@@ -4167,11 +4218,11 @@ function openNewPo(){
   </div><div class="modal-foot"><button class="btn" data-x>ปิด</button><button class="btn primary hidden" data-ok>สร้าง P.O.</button></div>`, true);
 
   const el=m.el;
-  $$('[data-tab]',el).forEach(b=>b.onclick=()=>{
+  $$('[data-tab]',el).forEach(b=>b.onclick=()=>GLIDE.flip([$('.modal-box',el), $('.modal-foot',el)], ()=>{
     $$('[data-tab]',el).forEach(x=>x.classList.toggle('on',x===b));
     $$('[data-pane]',el).forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==b.dataset.tab));
     $('[data-ok]',el).classList.toggle('hidden', b.dataset.tab!=='man');
-  });
+  }));
   bindEd($('[data-pane="man"]',el));
   $('[data-x]',el).onclick=()=>{ m.close(); load(true); };
 
@@ -5047,35 +5098,15 @@ const Demo = { call(){ return Promise.resolve({ok:false, error:'ยังไม�
  * P.O.Tracker 2NK GROUP (1.9.4) — วันนี้ / บอร์ด / ปฏิทินส่งแล้ว / ด่านตรวจก่อนย้ายขั้น / ความเร็ว
  * ========================================================= */
 const RM = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
-const easeIO3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-function tween(ms, ease, fn){ return new Promise(res=>{ if(RM){ fn(1); res(); return; } const t0=performance.now();
-  (function f(now){ const t=Math.min(1,(now-t0)/ms); fn(ease(t)); if(t<1) requestAnimationFrame(f); else res(); })(t0); }); }
-/** แถบไฮไลต์แบบยืด: ขอบที่นำวิ่งก่อน (0.36 วิ) ขอบตามไล่ทัน (0.55 วิ) */
-function slidePill(host, pill, target, radius){
-  if(!host || !pill || !target || !host.clientWidth || !target.offsetWidth) return;   // ยังซ่อนอยู่ (เช่น หลังหน้าเข้าสู่ระบบ) — รอวาดครั้งถัดไป
-  const W=host.scrollWidth, H=host.clientHeight; pill.style.width=W+'px'; pill.style.right='auto';
-  const to={l:target.offsetLeft, r:W-target.offsetLeft-target.offsetWidth, t:target.offsetTop, b:H-target.offsetTop-target.offsetHeight};
-  const clip=e=>`inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round ${radius}px)`;
-  const prev=host.__st;
-  if(prev && ['l','r','t','b'].every(k=>Math.abs(prev[k]-to[k])<0.5)){ pill.style.clipPath=clip(prev); return; }
-  const st=Object.assign({}, prev||to); host.__st=st;
-  if(!prev || RM){ Object.assign(st,to); pill.style.clipPath=clip(st); return; }
-  const fwd=to.l>st.l, from=Object.assign({},st), lead=fwd?'r':'l', trail=fwd?'l':'r';
-  const tok=host.__tok=(host.__tok||0)+1;
-  const paint=()=>{ if(host.__tok===tok) pill.style.clipPath=clip(st); };
-  tween(360, easeIO3, t=>{ st[lead]=from[lead]+(to[lead]-from[lead])*t; st.t=to.t; st.b=to.b; paint(); });
-  tween(550, easeIO3, t=>{ st[trail]=from[trail]+(to[trail]-from[trail])*t; paint(); });
-}
+/** แท็บบนสุด: แถบไฮไลต์ไหลเองด้วย GLIDE (ด้านล่าง) — ตรงนี้แค่เลื่อนแท็บที่เลือกให้อยู่ในจอบนมือถือ */
 function navPill(scroll){
-  const host=$('.tabs'), pill=host && $('.tab-pill',host), b=host && $('.tab.on',host);
+  const host=$('.tabs'), b=host && $('.tab.on',host);
   if(!b) return;
-  slidePill(host, pill, b, 12);
+  try{ GLIDE.sync(); }catch(e){}
   if(scroll && host.scrollWidth>host.clientWidth) try{ b.scrollIntoView({block:'nearest', inline:'center', behavior:RM?'auto':'smooth'}); }catch(e){}
 }
-addEventListener('resize', ()=>{ const host=$('.tabs'); if(host) host.__st=null; navPill(); });
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ const host=$('.tabs'); if(host) host.__st=null; navPill(); });
 function pageIn(){ const c=$('#content'); if(RM || !c || !c.animate) return;
-  c.animate([{opacity:0, transform:'translateY(14px) scale(.995)'},{opacity:1, transform:'none'}], {duration:650, easing:'cubic-bezier(.16,1,.3,1)'}); }
+  c.animate([{opacity:0, transform:'translate3d(0,10px,0)'},{opacity:1, transform:'none'}], {duration:800, easing:'cubic-bezier(.22,1,.36,1)'}); }
 // แสงตามเมาส์บนการ์ดแก้ว
 (function(){ let raf=0, ev=null;
   document.addEventListener('pointermove', e=>{ if(e.pointerType!=='mouse') return; ev=e; if(raf) return;
@@ -5143,7 +5174,6 @@ function billThisPo(po){
 }
 
 /* ---------- บอร์ด (หน้ารายการ P.O. แบบคอลัมน์ตามขั้นตอน) ---------- */
-let LAY_ST=null;
 function setLayout(v, quiet){
   if(S.layout===v) return;
   S.layout=v; store.set('po.layout', v);
@@ -5151,8 +5181,6 @@ function setLayout(v, quiet){
 }
 function bindLayout(){
   const sg=$('#laySeg'); if(!sg) return;
-  if(LAY_ST) sg.__st=LAY_ST;
-  requestAnimationFrame(()=>{ slidePill(sg, $('.pill',sg), $('button.on',sg), 9); LAY_ST=sg.__st; });
   $$('button',sg).forEach(b=>b.onclick=()=>setLayout(b.dataset.lay));
 }
 /** P.O. บนบอร์ด: ตามตัวกรองลูกค้า/แบรนด์/ค้นหา/กำหนดส่ง (ไม่สนชิปสถานะ) — คอลัมน์ "ส่งแล้ว" แสดงแค่ 7 วันล่าสุด */
@@ -5427,6 +5455,7 @@ function paintShipList(){
   const rows=r.rows.filter(x=>(!SH.car || ((x.carrier||'').trim()||'-')===SH.car) && (!q || [x.customer,x.po_no,x.tracking,x.brands,(x.inv||[]).join(' '),x.jst_no].join(' ').toLowerCase().indexOf(q)>=0))
     .sort((x,y)=>y.ship_date.localeCompare(x.ship_date) || String(x.customer).localeCompare(String(y.customer)));
   SH.rows=rows;
+  try{ el.classList.toggle('mo-user', GLIDE.user()); }catch(e){}   // แถวลอยเข้าเฉพาะตอนผู้ใช้เปลี่ยนช่วง/ตัวกรอง ไม่ใช่ตอนรีเฟรชเบื้องหลัง
   $('#selN').textContent = r.wait ? 'กำลังโหลด…' : rows.length+' ใบ';
   el.innerHTML = rows.length ? rows.slice(0,300).map((x,i)=>`<button class="ship" style="--i:${Math.min(i,12)}" data-id="${h(x.id)}"><span class="cdot" style="background:${custColor(x.customer)}"></span>
       <span class="t"><b>${h(x.customer||'-')}</b> <span class="pono">${h(x.po_no)}</span><small>${h(thDate(x.ship_date))}${x.carrier?' • '+h(x.carrier):''}${x.tracking?' • <span class="num">'+h(x.tracking)+'</span>':''}</small></span>
@@ -5582,6 +5611,162 @@ const MOTION=(function(){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
   return {on:true, arm:arm, st:st, scan:scan};
+})();
+
+
+/* =========================================================
+ * GLIDE — มาตรฐานอนิเมชันของเจ้าของ (4 ธ.ค.): แคปซูลไฮไลต์ไหลจากตัวเดิมไปตัวใหม่ทุกกลุ่มตัวเลือก
+ * แท็บบน / ปุ่มสลับ (.seg) / ชิปกรอง / การ์ด KPI กรอง / แท็บในหน้าต่าง Allocate
+ * - วาดใหม่ทั้งกลุ่ม (innerHTML) → สร้างแคปซูลที่ตำแหน่งเดิมที่จำไว้ แล้วค่อยไหลไปตัวใหม่
+ * - สลับ class ในที่ → ไหลแคปซูลเดิม
+ * - ของที่ถูกดันเพราะตัวเลือกเปลี่ยน (แถววันที่โผล่/หาย ฯลฯ) ไหลไปตำแหน่งใหม่ (FLIP) และของที่โผล่ใหม่จางเข้า
+ *   เฉพาะตอนผู้ใช้กดเอง ไม่เล่นตอนรีเฟรช/บันทึกเบื้องหลัง; ใช้แค่ transform/opacity; ลดการเคลื่อนไหว = ไม่ไหล
+ * ========================================================= */
+const GLIDE=(function(){
+  const off=()=>RM, DUR=900, EASE='cubic-bezier(.16,1,.3,1)';
+  const GROUPS=[['.tabs','.tab','tab'],['.seg','button','seg'],['.chips','.chip','chip'],['.kpis','.kpi','kpi'],['.ab-tabs','.ab-tab','abt']];
+  const SEL=GROUPS.map(g=>g[0]).join(',');
+  const mem={}, seen=new Set();
+  let userAt=0, lastView='';
+  ['pointerdown','keydown'].forEach(t=>document.addEventListener(t, ()=>{ userAt=Date.now(); }, true));
+  const user=()=>Date.now()-userAt<900;
+  const now=()=>performance.now();
+  const shown=e=>!!(e && (e.offsetWidth || e.offsetHeight));
+  const dataKey=e=>{ for(const a of e.attributes) if(a.name.indexOf('data-')===0) return a.name.slice(5); return ''; };
+  const idOf=(e,items)=>{ const k=dataKey(e); return k ? k+'='+e.getAttribute('data-'+k) : 'i'+items.indexOf(e); };
+  const rootOf=e=>{ const r=e.closest('#content,#modalRoot,#overlayRoot,.top'); return !r ? 'x' : r.id==='content' ? 'c:'+S.view : (r.id||'top'); };
+  const T=r=>`translate3d(${r.x}px,${r.y}px,0)`;
+  function place(pill, r){ pill.style.width=r.w+'px'; pill.style.height=r.h+'px'; pill.style.transform=T(r); }
+  function stop(pill){ if(pill.__a){ pill.__a.cancel(); pill.__a=null; } }
+  /** ตำแหน่งที่เห็นอยู่ตอนนี้ (ระหว่างไหล) */
+  function visual(pill){ const cs=getComputedStyle(pill), m=new DOMMatrixReadOnly(cs.transform==='none'?undefined:cs.transform);
+    return {x:m.m41, y:m.m42, w:parseFloat(cs.width)||0, h:parseFloat(cs.height)||0}; }
+  /** ไหล from → to (0.9 วิ); elapsed = เล่นต่อจากจุดเดิมเมื่อกลุ่มถูกวาดใหม่ระหว่างไหล */
+  function slide(pill, from, to, elapsed){
+    stop(pill); place(pill, to);
+    if(!pill.animate) return null;
+    const a=pill.animate([{transform:T(from), width:from.w+'px', height:from.h+'px'},{transform:T(to), width:to.w+'px', height:to.h+'px'}], {duration:DUR, easing:EASE});
+    if(elapsed) a.currentTime=elapsed;
+    pill.__a=a; a.onfinish=()=>{ if(pill.__a===a) pill.__a=null; };
+    return {from, t0:now()-(elapsed||0)};
+  }
+  const flying=fl=>fl && now()-fl.t0<DUR;
+  /** กลุ่มที่ถูกวาดใหม่ไม่มี transition สีตัวอักษร → ไล่สีเอง 0.6 วิ (ตัวใหม่: จากสีปกติ → สีบนแคปซูล, ตัวเดิม: กลับกัน) */
+  function fadeText(items, on, oldId){
+    const old=items.find(c=>idOf(c,items)===oldId); if(!old || !on.animate) return;
+    const cOn=getComputedStyle(on).color, cOld=getComputedStyle(old).color;
+    on.animate([{color:cOld},{color:cOn}], {duration:600, easing:'ease'});
+    old.animate([{color:cOn},{color:cOld}], {duration:600, easing:'ease'});
+  }
+  function groupPass(){
+    const count={}; seen.clear();
+    document.querySelectorAll(SEL).forEach(box=>{
+      const g=GROUPS.find(x=>box.matches(x[0])); if(!g) return;
+      const items=[...box.children].filter(c=>c.matches(g[1]));
+      if(!items.length || !shown(box)) return;
+      const base=rootOf(box)+'|'+g[2]+'|'+dataKey(items[0]); count[base]=(count[base]||0)+1;
+      const key=base+'|'+count[base]; seen.add(key);
+      const on=items.find(c=>c.classList.contains('on'));
+      let pill=box.querySelector(':scope > .gp'), fresh=false;
+      if(!pill){ pill=document.createElement('span'); pill.className='gp'; pill.setAttribute('aria-hidden','true'); pill.innerHTML='<i></i>'; box.prepend(pill); box.classList.add('gl'); fresh=true; }
+      if(!on || !shown(on)){ stop(pill); pill.style.opacity='0'; pill.__to=null; mem[key]=null; return; }
+      pill.style.opacity='';
+      const red=on.classList.contains('red');
+      const to={x:on.offsetLeft, y:on.offsetTop, w:on.offsetWidth, h:on.offsetHeight, id:idOf(on,items), red};
+      const prev=fresh ? mem[key] : pill.__to, wasNone=prev===null;
+      // สีแคปซูล (ชิปเตือนสีแดง) ค่อย ๆ เปลี่ยนด้วย opacity ของชั้นสี — แคปซูลที่สร้างใหม่เริ่มจากสีเดิมก่อน
+      if(fresh && prev && !!prev.red!==red && !off()){ pill.classList.toggle('red', !!prev.red); void pill.offsetWidth; }
+      pill.classList.toggle('red', red);
+      const same=prev && ['x','y','w','h'].every(k=>Math.abs(prev[k]-to[k])<.5);
+      let fl=prev && prev.fl;
+      if(off()){ stop(pill); place(pill, to); fl=null; }
+      else if(prev && prev.id!==to.id){
+        fl=slide(pill, fresh ? (flying(fl) ? visualAt(fl, prev) : prev) : visual(pill), to, 0);   // เปลี่ยนตัวเลือก → ไหลจากที่เห็นอยู่
+        if(fresh) fadeText(items, on, prev.id);
+      } else if(fresh && flying(fl)){
+        fl=slide(pill, fl.from, to, now()-fl.t0);                                                 // วาดใหม่ระหว่างไหล → ไหลต่อ
+      } else if(!same || fresh){
+        if(flying(fl) && !fresh) fl=slide(pill, fl.from, to, now()-fl.t0); else { stop(pill); place(pill, to); fl=null; }
+        if(wasNone && user() && pill.animate) pill.firstChild.animate([{opacity:0, transform:'scale(.97)'},{opacity:1, transform:'none'}], {duration:500, easing:'cubic-bezier(.22,1,.36,1)'});   // เดิมไม่มีตัวที่เลือก → ค่อย ๆ ปรากฏ
+        // การ์ด KPI ที่กำลังลอยเข้าหน้า → วงไฮไลต์ลอยขึ้นพร้อมกัน
+        if(fresh && on.classList.contains('m-rv')){
+          const i=pill.firstChild; i.style.setProperty('--mi', on.style.getPropertyValue('--mi')||0);
+          const mo=on.style.getPropertyValue('--mo'); if(mo) i.style.setProperty('--mo', mo);
+          i.classList.add('m-rv'); i.addEventListener('animationend', ()=>i.classList.remove('m-rv'), {once:true});
+        }
+      }
+      to.fl=flying(fl) ? fl : null; pill.__to=to; mem[key]=to;
+      if(RO && !box.__ro){ box.__ro=1; RO.observe(box); }
+    });
+    Object.keys(mem).forEach(k=>{ if(!seen.has(k)) delete mem[k]; });
+  }
+  // ตำแหน่งโดยประมาณของแคปซูลที่ถูกลบไประหว่างไหล (ใช้เป็นจุดเริ่มของการไหลครั้งใหม่)
+  function visualAt(fl, to){ const p=Math.min(1,(now()-fl.t0)/DUR), e=1-Math.pow(1-p,3.2);
+    const L=k=>fl.from[k]+(to[k]-fl.from[k])*e; return {x:L('x'), y:L('y'), w:L('w'), h:L('h')}; }
+
+  // ของที่ถูกดัน (FLIP) / ของที่โผล่ใหม่ (จางเข้า) — เริ่มเฉพาะหน้าเดิม + ผู้ใช้เพิ่งกด; ถ้าถูกวาดใหม่ระหว่างเล่น → เล่นต่อ
+  const ANCHORS='#content .kpis, #content .dup-banner, #content .chips, #content .filters, #content .bill-range, #content .br-dates, #content .bulk-row, #content .bl-sync';
+  const ANAMES=['kpis','dup-banner','chips','filters','bill-range','br-dates','bulk-row','bl-sync'];
+  const APPEAR='#content .br-dates, #content #fDx, #content .bulk-row, #content .dup-banner';
+  let pos={}, have={};
+  const fly={}, pop={};
+  const ty=e=>{ const t=getComputedStyle(e).transform; return t && t!=='none' ? new DOMMatrixReadOnly(t).m42 : 0; };
+  function flowPass(){
+    const view=S.view, nowPos={}, nowHave={}, cnt={};
+    const act=view===lastView && user() && !off();
+    document.querySelectorAll(ANCHORS).forEach(e=>{
+      if(!shown(e)) return;
+      const b=view+'|'+(ANAMES.find(c=>e.classList.contains(c))||''); cnt[b]=(cnt[b]||0)+1; const k=b+'|'+cnt[b];
+      const y=e.getBoundingClientRect().top+scrollY-ty(e);
+      nowPos[k]=y;
+      const f=fly[k], live=f && now()-f.t0<DUR && !off();
+      if(live && (f.el!==e || Math.abs(f.to-y)>1)){ go(e, f.from-y, now()-f.t0); fly[k]={el:e, from:f.from, to:y, t0:f.t0}; }
+      else if(!live && act && k in pos && Math.abs(pos[k]-y)>1 && Math.abs(pos[k]-y)<600){ go(e, pos[k]-y, 0); fly[k]={el:e, from:pos[k], to:y, t0:now()}; }
+    });
+    document.querySelectorAll(APPEAR).forEach(e=>{
+      if(!shown(e)) return;
+      const k=view+'|'+(e.id||e.className.split(' ')[0]); nowHave[k]=1;
+      const f=pop[k], live=f && now()-f.t0<800 && !off();
+      if(live && f.el!==e){ appear(e, now()-f.t0); pop[k]={el:e, t0:f.t0}; }
+      else if(!live && act && !have[k]){ appear(e, 0); pop[k]={el:e, t0:now()}; }
+    });
+    pos=nowPos; have=nowHave; lastView=view;
+  }
+  function go(e, dy, elapsed){ if(!e.animate) return; if(e.__fl) e.__fl.cancel();
+    const a=e.animate([{transform:`translate3d(0,${dy}px,0)`},{transform:'none'}], {duration:DUR, easing:EASE}); if(elapsed) a.currentTime=elapsed; e.__fl=a; }
+  function appear(e, elapsed){ if(!e.animate) return;
+    const a=e.animate([{opacity:0, transform:'translate3d(0,-6px,0)'},{opacity:1, transform:'none'}], {duration:700, easing:'cubic-bezier(.22,1,.36,1)', delay:100, fill:'backwards'}); if(elapsed) a.currentTime=elapsed; }
+
+  function sync(){ try{ groupPass(); }catch(e){ console.warn('glide', e); } }
+  let queued=false;
+  function run(){ if(queued) return; queued=true;
+    // คิวหลัง MOTION (ซึ่งใส่ class ลอยเข้า) เพื่อให้วง KPI ลอยพร้อมการ์ด
+    Promise.resolve().then(()=>Promise.resolve()).then(()=>{ queued=false; sync(); try{ flowPass(); }catch(e){ console.warn('glide', e); } }); }
+  const RO=window.ResizeObserver ? new ResizeObserver(()=>{ if(!queued) sync(); }) : null;
+  const ITEM='.tab,.seg > button,.chip,.kpi,.ab-tab';
+  function start(){
+    new MutationObserver(list=>{
+      for(const m of list){
+        if(m.type==='attributes'){ if(m.target.matches && m.target.matches(ITEM)) return run(); continue; }
+        const nodes=[...m.addedNodes, ...m.removedNodes];
+        if(nodes.some(n=>n.nodeType===1 && !(n.classList && n.classList.contains('gp')))) return run();
+      }
+    }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
+    run();
+  }
+  addEventListener('resize', ()=>run());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>run());
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+  /** ย้ายของในที่ (ไม่วาดใหม่): จำตำแหน่ง → เปลี่ยน → ไหลจากที่เดิมไปที่ใหม่ */
+  function flip(els, fn){
+    els=els.filter(Boolean); const box=els[0];
+    const before=els.map(e=>e.getBoundingClientRect().top), rel0=els.map((e,i)=>before[i]-before[0]);
+    fn();
+    if(off()) return;
+    els.forEach((e,i)=>{ const t=e.getBoundingClientRect().top; const dy=i===0 ? before[0]-t : rel0[i]-(t-box.getBoundingClientRect().top);
+      if(Math.abs(dy)>1) go(e, dy, 0); });
+  }
+  return {sync, run, flip, user};
 })();
 
 // เริ่มแอปหลังประกาศทุกอย่างครบแล้ว (const ด้านบนต้องพร้อมก่อน render ครั้งแรก)
