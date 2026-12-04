@@ -596,7 +596,7 @@ body.has-overlay .fab-alloc,body:has(.modal) .alloc-menu{display:none}
 .ed-total{display:flex;justify-content:flex-end;gap:16px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 .ed-total b{font-size:17px}
 /* ---- editor ---- */
-.modal-box.xwide{max-width:1040px}
+.modal-box.xwide{max-width:min(1400px,95vw)}
 .ed-row{grid-template-columns:128px 118px 96px minmax(140px,1fr) 70px 130px 32px}
 /* หน้าแก้ไขรายการสินค้า: กว้างเกือบเต็มจอ ให้ชื่อสินค้าได้พื้นที่มากที่สุด บาร์โค้ด 13 หลักแสดงครบ */
 .modal-box.ed-box{max-width:min(1640px,97vw)}
@@ -680,7 +680,7 @@ body.view-bill .fab{display:none}
 .br-cust{font-weight:600;margin:2px 0;overflow-wrap:anywhere}
 .br-amt{text-align:right;flex:none}
 .br-amt b{display:block;font-size:18px}
-.modal-box.bill-box{max-width:min(1180px,97vw)}
+.modal-box.bill-box{max-width:min(1560px,95vw)}
 .bill-ed .be-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
 .bill-ed .be-wide{grid-column:span 2}
 .bill-ed textarea{width:100%;resize:vertical}
@@ -818,8 +818,9 @@ main{max-width:1720px;padding-left:clamp(16px,3.2vw,56px);padding-right:clamp(16
   background:radial-gradient(360px circle at var(--mx) var(--my),rgba(255,226,190,.07),transparent 45%) padding-box,var(--glassfill) padding-box,var(--goldline) border-box;
   box-shadow:0 18px 40px -22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,244,228,.08);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
 .kpi:hover{transform:translateY(-3px)}
-.kpi b{font-size:30px;font-weight:300;letter-spacing:-.02em;margin-bottom:2px}
-.kpi span{color:#cdbfae}
+.kpi b{font-size:34px;font-weight:400;letter-spacing:-.02em;margin-bottom:4px}
+.kpi span{color:#e3d6c4;font-size:16px;font-weight:600;letter-spacing:.1px}
+@media (max-width:560px){ .kpi b{font-size:28px} .kpi span{font-size:14.5px} }
 .kpi.gold b,.kpis .kpi:not(.red):not(.orange):not(.yellow):not(.green):not(.gray) b{background:linear-gradient(180deg,#fff3e2,#e7c091 60%,#c58f55);-webkit-background-clip:text;background-clip:text;color:transparent}
 .kpi.on{outline:none;box-shadow:0 0 0 1.5px var(--accent),0 18px 40px -22px rgba(0,0,0,.7)}
 .card{position:relative;border:1px solid transparent;border-left-width:1px;border-radius:var(--r);
