@@ -1,11 +1,11 @@
 {
-  "name": "2NK P.O. Tracker",
-  "short_name": "2NK P.O.",
+  "name": "P.O.Tracker 2NK GROUP",
+  "short_name": "P.O.Tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#11161c",
-  "theme_color": "#11161c",
+  "background_color": "#140d08",
+  "theme_color": "#140d08",
   "icons": [
     {
       "src": "icons/icon-192.png",
