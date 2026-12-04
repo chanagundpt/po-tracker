@@ -3537,7 +3537,7 @@ async function openDetail(id){
     renderDetail();
   } else {
     root.innerHTML='<div class="overlay"><div class="sheet"><div class="loading"><span class="spin"></span> กำลังโหลด…</div></div></div>';
-    $('.overlay').onclick=e=>{ if(e.target.classList.contains('overlay')) closeDetail(); };
+    // (ไม่ปิดเมื่อกดนอกหน้าต่าง)
   }
   try{
     const d=await call('get',{id});
@@ -3619,7 +3619,7 @@ function closeDetail(fromPop){
   if(!fromPop){ try{ if(history.state && history.state.po){ SKIP_POP=true; history.back(); } }catch(e){} }
   const fab=$('#sheetCloseFab'); if(fab) fab.remove();
   document.body.classList.remove('has-overlay'); S.detail=null; $('#overlayRoot').innerHTML=''; render(); }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('.modal') && S.detail) closeDetail(); });
+// Esc ไม่ปิดหน้า P.O. แล้ว — ปิดด้วยปุ่มปิดเท่านั้น (ผู้ใช้สั่ง 4 ธ.ค.)
 
 function syncPo(po){
   const i=S.pos.findIndex(p=>p.id===po.id);
@@ -3779,7 +3779,7 @@ function renderDetail(){
   <datalist id="custList">${[...new Set(S.pos.map(p=>p.customer).filter(Boolean))].map(c=>`<option>${h(c)}</option>`).join('')}</datalist>`;
 
   const ov=$('.overlay'); ov.scrollTop=scrollY;
-  ov.onclick=e=>{ if(e.target===ov) closeDetail(); };
+  // ไม่ปิดเมื่อกดพื้นที่นอกหน้าต่าง (กันกดพลาด) — ปิดได้ด้วยปุ่มปิดเท่านั้น (ผู้ใช้สั่ง)
   $('#dClose').onclick=closeDetail;
   $$('[data-go]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.go));
   $$('[data-f]').forEach(inp=>inp.onchange=()=>saveField(inp.dataset.f, inp.value));
