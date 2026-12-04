@@ -91,6 +91,13 @@ body.view-blogger .fab{display:none}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bill-range{margin:2px 0 8px}
+.bill-range .chips{margin-bottom:6px}
+.br-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.br-dates input{width:auto;min-width:150px}
+.br-note{margin:0 0 4px}
+.br-lbl{align-self:center;font-size:12px;color:var(--muted);margin-right:2px}
+.more-row{display:flex;justify-content:center;margin:12px 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13.5px;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chip .n{opacity:.7;margin-left:4px}
@@ -1762,7 +1769,7 @@ const SORTS=[{value:'due',label:'เรียง: กำหนดส่งใก
 /* ---------- Blogger Tracker: ออเดอร์ร้าน Blogger จาก JST (อ่านอย่างเดียว) ----------
    เซิร์ฟเวอร์ดึงจาก JST ทุก 10 นาที เก็บในชีต Blogger → หน้านี้อ่านจากชีตทุก 1 นาทีระหว่างเปิดแท็บ
    ปุ่ม "ดึงจาก JST ตอนนี้" สั่งเซิร์ฟเวอร์ดึงทันที (เว้นอย่างน้อย 1 นาทีต่อครั้ง) */
-S.blog=null; S.bf={q:'', group:'all', file:'', range:'month', sort:'new', show:60};
+S.blog=null; S.blf={q:'', group:'all', file:'', range:'month', sort:'new', show:60};
 const BL_ST={WaitPay:'รอชำระเงิน', WaitConfirm:'ชำระแล้วรอตรวจสอบ', Question:'ผิดปกติ', Delivering:'กำลังจัดส่ง', WaitOuterDeliver:'รอตัวแทนจัดส่ง', Delivered:'จัดส่งแล้ว', Cancelled:'ยกเลิก'};
 const BL_LG={WaitedCollect:'รอขนส่งสแกนรับ', Collected:'ขนส่งรับแล้ว', Delivering:'กำลังนำส่ง', InTransit:'กำลังขนส่ง', Signed:'ผู้รับได้รับแล้ว', Delivered:'ส่งถึงผู้รับแล้ว', Returned:'ตีกลับ', Returning:'กำลังตีกลับ', Exception:'ขนส่งมีปัญหา'};
 const BL_GROUPS=[['all','ทั้งหมด',''],['pending','ยังไม่จัดส่ง','orange'],['waitpick','รอขนส่งรับ','yellow'],['picked','ขนส่งรับแล้ว','green'],['cancel','ยกเลิก','gray']];
@@ -1807,7 +1814,7 @@ function blSince(ms){
 function renderBlogger(){
   const el=$('#content');
   if(!S.blog){ el.innerHTML='<div class="empty"><span class="spin"></span> กำลังโหลด Blogger Tracker…</div>'; loadBlogger(); return; }
-  const f=S.bf, d=S.blog, rows=d.rows||[], last=d.last||{};
+  const f=S.blf, d=S.blog, rows=d.rows||[], last=d.last||{};
   const inRange=rows.filter(o=>blRangeOk(o, f.range));
   const fileRows=inRange.filter(o=>!f.file || o.buyer_message===f.file);
   const cnt={all:fileRows.length, pending:0, waitpick:0, picked:0, cancel:0}; fileRows.forEach(o=>cnt[blGroup(o)]++);
@@ -2218,7 +2225,8 @@ async function importItemsExcel(po, file){
  * แยกจากระบบ P.O.: อ่านรายการจาก P.O. (จำนวนพร้อมส่ง) มาคิดราคาในแท็บนี้เท่านั้น ไม่แก้ข้อมูล P.O.
  * ราคาจำต่อร้าน ต่อสินค้า (คีย์ในบิลแล้วบันทึก = ราคาประจำร้าน ใช้กับบิลถัดไปอัตโนมัติ)
  * ========================================================= */
-S.bill=null; S.bf={tab:'pending', q:'', sel:{}, pcust:''};
+S.bill=null; S.bf={tab:'pending', q:'', sel:{}, pcust:'', range:'recent', from:'', to:''};
+S.bh={key:'', bills:[], total:0, counts:{}, sums:{}, loading:false, err:''};   // ผลค้นบิลย้อนหลัง (billSearch)
 const BILL_OK_ST=['PICKED','READY','SHIPPED'];      // ออกบิลได้ตั้งแต่ขั้น 3 กำลังจัดเตรียมสินค้า
 const VAT_RATE=0.07, BILL_ROWS=20;
 const BILL_ST={pending:'รอ Confirm', confirmed:'Confirm แล้ว', cancelled:'ยกเลิก'};
@@ -2229,7 +2237,7 @@ function enDate(ymd){ if(!/^\d{4}-\d{2}-\d{2}/.test(ymd||'')) return ymd||''; co
 
 async function loadBills(force){
   if(S.bill && !force) return S.bill;
-  try{ S.bill=await call('billData'); S.billErr=''; }
+  try{ const r=await call('billData', S.bill&&S.bill.rev?{rev:S.bill.rev}:{}); if(!r || !r.same) S.bill=r; S.billChk=Date.now(); S.billErr=''; }
   catch(e){ S.billErr=/ไม่รู้จักคำสั่ง/.test(e.message)?'ต้องอัปเดต Code.gs เป็นเวอร์ชัน 1.9.0 ก่อน (วางโค้ดใหม่แล้ว Deploy → New version)':e.message; }
   return S.bill;
 }
@@ -2347,6 +2355,57 @@ function goView(v){
 }
 
 /* ---------- แท็บออกบิล ---------- */
+const BILL_RANGES=[['recent','ล่าสุด'],['month','เดือนนี้'],['prev','เดือนก่อน'],['year','ปีนี้'],['all','ทั้งหมด'],['custom','เลือกวันที่']];
+/** ช่วงวันที่ที่เลือก → {from,to} ('' = ไม่จำกัด) */
+function billRange(f){
+  const t=S.today, m=t.slice(0,7);
+  if(f.range==='month') return {from:m+'-01', to:t};
+  if(f.range==='prev'){ const p=addDays(m+'-01',-1); return {from:p.slice(0,7)+'-01', to:p}; }
+  if(f.range==='year') return {from:t.slice(0,4)+'-01-01', to:t};
+  if(f.range==='custom') return {from:f.from||'', to:f.to||''};
+  return {from:'', to:''};
+}
+/** บิลตามช่วงที่เลือก: "ล่าสุด" ใช้ชุดที่โหลดไว้; ช่วงอื่นถามเซิร์ฟเวอร์ (รวมบิลที่เก็บถาวร) — เซิร์ฟเวอร์ก่อน 1.9.5 กรองจากชุดที่มี */
+function billHistKey(){ const f=S.bf, r=billRange(f); return [r.from,r.to,f.tab,f.q.trim().toLowerCase(),S.bill.rev||''].join('|'); }
+async function billHistLoad(more){
+  const f=S.bf, r=billRange(f), key=billHistKey(), H=S.bh;
+  if(H.loading) return;
+  H.loading=true; H.err='';
+  if(!more){ H.key=key; H.bills=[]; H.total=0; }
+  try{
+    const res=await call('billSearch',{from:r.from, to:r.to, status:f.tab, q:f.q.trim(), offset:more?H.bills.length:0, limit:200});
+    if(H.key===key){ H.bills=more?H.bills.concat(res.bills):res.bills; H.total=res.total; H.counts=res.counts||{}; H.sums=res.sums||{}; }
+  }catch(e){
+    if(/ไม่รู้จักคำสั่ง/.test(e.message)) S.billNoSearch=true; else H.err=e.message;
+  }
+  H.loading=false;
+  if(S.view==='bill') renderBills();
+}
+function billListOf(f){
+  const B=S.bill.bills, q=f.q.trim().toLowerCase(), r=billRange(f), local=f.range==='recent' || S.billNoSearch;
+  const match=b=>(!q || [b.inv_no,b.customer,b.cust.name,b.po_nos].join(' ').toLowerCase().indexOf(q)>=0) &&
+    (!r.from || String(b.doc_date).slice(0,10)>=r.from) && (!r.to || String(b.doc_date).slice(0,10)<=r.to);
+  if(local){
+    const hit=B.filter(match), cnt={}, sum={};
+    hit.forEach(b=>{ cnt[b.status]=(cnt[b.status]||0)+1; sum[b.status]=(sum[b.status]||0)+(Number(b.total)||0); });
+    return {list:hit.filter(b=>b.status===f.tab), counts:cnt, total:null, local:true};
+  }
+  const H=S.bh;
+  if(H.key!==billHistKey() && !H.loading) billHistLoad(false);
+  return {list:H.key===billHistKey()?H.bills:[], counts:H.counts||{}, total:H.total, loading:H.loading || H.key!==billHistKey(), err:H.err};
+}
+function billRangeHtml(f, res){
+  const r=billRange(f), old=S.bill.older||0;
+  let note='';
+  if(f.range==='recent') note=S.billNoSearch?'':`แสดงบิลรอ Confirm ทั้งหมด + บิล ${S.bill.recentDays||60} วันล่าสุด${old?` • มีบิลเก่าอีก ${num(old)} ใบ — เลือก “ทั้งหมด” หรือช่วงวันที่เพื่อดู`:''}`;
+  else if(S.billNoSearch) note='เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า — ดูได้เฉพาะบิลที่โหลดไว้ (อัปเดต Code.gs เป็น 1.9.5 เพื่อดูย้อนหลังทั้งหมด)';
+  else if(res.loading) note='<span class="spin"></span> กำลังค้นบิลทั้งหมดในระบบ…';
+  else if(res.err) note='<span class="zero">ค้นไม่ได้: '+h(res.err)+'</span>';
+  else note=`พบ ${num(res.total||0)} บิล${r.from||r.to?' • '+h(r.from?thDate(r.from,true):'แรกสุด')+' – '+h(r.to?thDate(r.to,true):'ล่าสุด'):' • ทุกบิลในระบบ'}`;
+  return `<div class="bill-range"><div class="chips"><span class="br-lbl">📅 วันที่บิล</span>${BILL_RANGES.map(([k,l])=>`<button class="chip ${f.range===k?'on':''}" data-brg="${k}">${l}</button>`).join('')}</div>
+    ${f.range==='custom'?`<div class="br-dates"><input type="date" id="bFrom" value="${h(f.from)}" max="${h(S.today)}"><span>ถึง</span><input type="date" id="bTo" value="${h(f.to)}" max="${h(S.today)}"></div>`:''}
+    ${note?`<div class="ref br-note">${note}</div>`:''}</div>`;
+}
 async function renderBills(){
   const c=$('#content');
   if(!S.bill){
@@ -2354,9 +2413,11 @@ async function renderBills(){
     await loadBills(); if(S.view!=='bill') return;
     if(!S.bill){ c.innerHTML=`<div class="empty">โหลดข้อมูลบิลไม่ได้: ${h(S.billErr)}</div>`; return; }
   }
+  if(Date.now()-(S.billChk||0)>20000){ S.billChk=Date.now(); const rv=S.bill.rev; loadBills(true).then(()=>{ if(S.bill && S.bill.rev!==rv && S.view==='bill') renderBills(); }); }
   const f=S.bf, B=S.bill.bills, cnt=st=>B.filter(b=>b.status===st).length;
   const sumOf=list=>list.reduce((a,b)=>a+(Number(b.total)||0),0), mon=S.today.slice(0,7);
-  const tabs=[['pending','⏳ รอ Confirm',cnt('pending')],['confirmed','✓ Confirm แล้ว',cnt('confirmed')],['cancelled','ยกเลิก',cnt('cancelled')],
+  const inList=f.tab!=='prices' && f.tab!=='custs', res=inList?billListOf(f):null, rc=st=>res?(res.counts[st]||0):cnt(st);
+  const tabs=[['pending','⏳ รอ Confirm',rc('pending')],['confirmed','✓ Confirm แล้ว',rc('confirmed')],['cancelled','ยกเลิก',rc('cancelled')],
     ['prices','💲 ราคาร้านค้า',''],['custs','🏢 ข้อมูลลูกค้าในบิล','']];
   let html=`<div class="kpis">
       <button class="kpi orange ${f.tab==='pending'?'on':''}" data-bt="pending"><b>${num(cnt('pending'))}</b><span>รอ Confirm • ${m2(sumOf(B.filter(b=>b.status==='pending')))} ฿</span></button>
@@ -2365,24 +2426,28 @@ async function renderBills(){
     <div class="chips">${tabs.map(([k,l,n])=>`<button class="chip ${f.tab===k?'on':''}" data-bt="${k}">${h(l)}${n!==''?'<span class="n">'+n+'</span>':''}</button>`).join('')}</div>`;
   if(f.tab==='prices'){ c.innerHTML=html+billPricesHtml(); bindBillTabs(); bindBillPrices(); return; }
   if(f.tab==='custs'){ c.innerHTML=html+billCustsHtml(); bindBillTabs(); bindBillCusts(); return; }
-  const q=f.q.trim().toLowerCase();
-  const list=B.filter(b=>b.status===f.tab && (!q || [b.inv_no,b.customer,b.cust.name,b.po_nos].join(' ').toLowerCase().indexOf(q)>=0))
-    .sort((a,b)=>String(b.doc_date).localeCompare(String(a.doc_date)) || String(b.inv_no).localeCompare(String(a.inv_no)));
-  Object.keys(f.sel).forEach(id=>{ if(!list.some(b=>b.id===id)) delete f.sel[id]; });
-  const allOn=list.length && list.every(b=>f.sel[b.id]);
-  html+=`<div class="filters"><input id="bq" type="search" placeholder="🔎 ค้นหา เลขที่บิล / ลูกค้า / เลข P.O." value="${h(f.q)}"></div>
-    ${list.length?`<div class="bulk-row"><label><input type="checkbox" id="bSelAll" ${allOn?'checked':''}> เลือกทั้งหมด (${list.length} บิล)</label><span>ติ๊กหลายบิลเพื่อพิมพ์ / Confirm พร้อมกัน</span></div>`:''}
+  const list=res.list.slice().sort((a,b)=>String(b.doc_date).localeCompare(String(a.doc_date)) || String(b.inv_no).localeCompare(String(a.inv_no)));
+  if(!res.loading) Object.keys(f.sel).forEach(id=>{ if(!list.some(b=>b.id===id)) delete f.sel[id]; });
+  const allOn=list.length && list.every(b=>f.sel[b.id]), more=!res.local && res.total>list.length;
+  html+=billRangeHtml(f,res)+`<div class="filters"><input id="bq" type="search" placeholder="🔎 ค้นหา เลขที่บิล / ลูกค้า / เลข P.O." value="${h(f.q)}"></div>
+    ${list.length?`<div class="bulk-row"><label><input type="checkbox" id="bSelAll" ${allOn?'checked':''}> เลือกทั้งหมด (${list.length} บิล${more?' ที่แสดง':''})</label><span>ติ๊กหลายบิลเพื่อพิมพ์ / Confirm พร้อมกัน</span></div>`:''}
     <div class="bill-list">${list.length?list.map(b=>{ const t=billCalc(b), miss=b.items.filter(it=>!(Number(it.price)>0)).length;
       return `<div class="bill-row ${f.sel[b.id]?'asel':''}" data-bid="${h(b.id)}">
         <label class="card-ck" data-bck><input type="checkbox" ${f.sel[b.id]?'checked':''}></label>
         <div class="br-main"><div class="br-top"><b>${h(b.inv_no)}</b><span class="ref">${h(enDate(b.doc_date))}</span>
-          <span class="pill bill-st ${b.status}">${BILL_ST[b.status]}</span></div>
+          <span class="pill bill-st ${b.status}">${BILL_ST[b.status]}</span>${b.archived?'<span class="tag" title="บิลเก่าที่ย้ายไปที่เก็บถาวร — เปิด/พิมพ์/แก้สถานะได้ตามปกติ">🗄 เก็บถาวร</span>':''}</div>
           <div class="br-cust">${h(b.cust.name||b.customer)}</div>
           <div class="ref">P.O. ${h(b.po_nos||'-')} • ${b.items.length} รายการ${miss?` • <span class="zero">ยังไม่มีราคา ${miss} รายการ</span>`:''}
             ${b.status==='confirmed'?' • Confirm โดย '+h(b.confirmed_by)+' '+h(thDateTime(b.confirmed_at)):' • สร้างโดย '+h(b.created_by)}</div></div>
         <div class="br-amt"><b>${m2(t.total)}</b><span class="ref">บาท</span></div></div>`; }).join('')
-      : `<div class="empty">ไม่มีบิล${f.tab==='pending'?'ที่รอ Confirm<br><br>ไปที่ “รายการ P.O.” หัวข้อ 3 กำลังจัดเตรียมสินค้า → ติ๊กเลือก P.O. → ปุ่ม 🧾 ออกบิล':''}</div>`}</div>`;
+      : res.loading?'<div class="loading"><span class="spin"></span> กำลังโหลดบิล…</div>'
+      : `<div class="empty">ไม่มีบิล${f.range!=='recent'?'ในช่วงนี้':f.tab==='pending'?'ที่รอ Confirm<br><br>ไปที่ “รายการ P.O.” หัวข้อ 3 กำลังจัดเตรียมสินค้า → ติ๊กเลือก P.O. → ปุ่ม 🧾 ออกบิล':''}</div>`}</div>
+    ${more?`<div class="more-row"><button class="btn" id="bMore" ${S.bh.loading?'disabled':''}>โหลดเพิ่ม (แสดง ${num(list.length)} จาก ${num(res.total)} บิล)</button></div>`:''}`;
   c.innerHTML=html; bindBillTabs();
+  $$('[data-brg]').forEach(b=>b.onclick=()=>{ f.range=b.dataset.brg; f.sel={};
+    if(f.range==='custom' && !f.from){ f.from=S.today.slice(0,7)+'-01'; f.to=S.today; } renderBills(); });
+  ['bFrom','bTo'].forEach(id=>{ const el=$('#'+id); if(el) el.onchange=()=>{ f[id==='bFrom'?'from':'to']=el.value; f.sel={}; renderBills(); }; });
+  const bm=$('#bMore'); if(bm) bm.onclick=()=>billHistLoad(true);
   const bq=$('#bq'); bq.oninput=()=>{ f.q=bq.value; clearTimeout(bq._t); bq._t=setTimeout(()=>{ renderBills(); const n=$('#bq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
   const sa=$('#bSelAll'); if(sa) sa.onchange=()=>{ list.forEach(b=>{ if(sa.checked) f.sel[b.id]=true; else delete f.sel[b.id]; }); renderBills(); };
   $$('.bill-row').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-bck]')) return; openBillEditor(r.dataset.bid); });
@@ -2421,7 +2486,7 @@ function updateBillBar(sel){
 
 /* ---------- หน้าแก้บิล ---------- */
 function openBillEditor(id){
-  const src=S.bill.bills.find(b=>b.id===id); if(!src) return;
+  const src=S.bill.bills.find(b=>b.id===id) || S.bh.bills.find(b=>b.id===id); if(!src) return;
   const E=JSON.parse(JSON.stringify(src)); E.saveCustomer=false;
   const lock=E.status!=='pending', dis=lock?'disabled':'';
   const md=openModal(`<div class="modal-head">🧾 บิล ${h(E.inv_no)} <span class="pill bill-st ${E.status}" style="margin-left:8px">${BILL_ST[E.status]}</span></div>
