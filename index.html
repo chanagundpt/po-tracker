@@ -96,6 +96,9 @@ body.view-blogger .fab{display:none}
 .br-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .br-dates input{width:auto;min-width:150px}
 .br-note{margin:0 0 4px}
+.date-flt{align-items:center;gap:8px}
+.date-flt select,.date-flt input{width:auto;flex:0 1 auto;min-width:140px}
+.date-flt span{color:var(--muted);font-size:13px}
 .br-lbl{align-self:center;font-size:12px;color:var(--muted);margin-right:2px}
 .more-row{display:flex;justify-content:center;margin:12px 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13.5px;white-space:nowrap}
@@ -1008,7 +1011,7 @@ body.lay-board .fab-alloc,body.lay-board .fab-bill{display:none}
     <button class="iconbtn" id="btnSettings" title="ข้อมูลสินค้า / ลูกค้า / แบรนด์"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="iconbtn" id="btnUser" title="บัญชีของฉัน"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="userName"></span></button>
   </div>
-  <nav class="tabs"><span class="tab-pill" aria-hidden="true"></span><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="shipped">ส่งแล้ว (ปฏิทิน)</button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
+  <nav class="tabs"><span class="tab-pill" aria-hidden="true"></span><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
 </header>
 <main id="content"><div class="loading"><span class="spin"></span> กำลังโหลด…</div></main>
 <button class="fab fab-bill" id="btnBillFab" hidden>🧾 ออกบิล <span class="n" id="billN"></span></button>
@@ -1338,10 +1341,10 @@ const S = {
   user: '', me: null,
   token: store.get('po.token') || sessGet('po.token') || '',
   boot: null, pos: [], items: [], today: ymdLocal(new Date()),
-  view: ['today','list','shipped','summary','bill','blogger'].indexOf(store.get('po.view'))>=0 ? store.get('po.view') : 'today',
+  view: ['today','list','summary','bill','blogger'].indexOf(store.get('po.view'))>=0 ? store.get('po.view') : 'today',
   layout: store.get('po.layout') || (window.innerWidth>=900 ? 'board' : 'list'),
   rev: '',
-  filter: { status:'OPEN', due:'', q:'', customer:'', brand:'', sort:'due' },
+  filter: { status:'OPEN', due:'', q:'', customer:'', brand:'', sort:'due', dfield:'created_at', dfrom:'', dto:'' },
   detail: null,       // {po, items, log}
   sumOpen: {},
   lists: { customers: [], brands: [] },
@@ -1870,6 +1873,7 @@ function blCard(o){
 }
 
 /** skip = ชื่อตัวกรองที่ไม่ต้องใช้ (ใช้นับจำนวนในดรอปดาวน์ลูกค้า/แบรนด์ ตามตัวกรองอื่นที่เลือกอยู่) */
+const PO_DATE_FIELDS=[['created_at','วันที่รับ P.O.'],['due_date','กำหนดส่ง'],['ship_date','วันที่ส่ง']];
 function filteredPos(skip){
   const f=Object.assign({}, S.filter, skip ? {[skip]:''} : {}), t=S.today, w=addDays(t,warnDays());
   const q=f.q.trim().toLowerCase();
@@ -1887,6 +1891,10 @@ function filteredPos(skip){
       if(f.due==='over' && !(po.due_date && po.due_date<t)) return false;
       if(f.due==='today' && po.due_date!==t) return false;
       if(f.due==='soon' && !(po.due_date>t && po.due_date<=w)) return false;
+    }
+    if(f.dfrom || f.dto){
+      const d=String(po[f.dfield||'created_at']||'').slice(0,10);
+      if(!d || (f.dfrom && d<f.dfrom) || (f.dto && d>f.dto)) return false;
     }
     if(q){
       const hay=[po.po_no,po.customer,po.brands,po.note,po.assignee,po.jst_no,po.ship_to].join(' ').toLowerCase()
@@ -1937,6 +1945,12 @@ function renderList(){
       ${ddHtml('fBrand', f.brand||'แบรนด์ทั้งหมด', !!f.brand)}
       ${ddHtml('fSort', (SORTS.find(x=>x.value===f.sort)||SORTS[0]).label, false)}
     </div>
+    <div class="filters date-flt">
+      <span class="br-lbl">📅 ช่วงวันที่</span>
+      <select id="fDf">${PO_DATE_FIELDS.map(([k,l])=>`<option value="${k}" ${f.dfield===k?'selected':''}>${l}</option>`).join('')}</select>
+      <input type="date" id="fDa" value="${h(f.dfrom||'')}"><span>ถึง</span><input type="date" id="fDb" value="${h(f.dto||'')}">
+      ${f.dfrom||f.dto?'<button class="btn" id="fDx" type="button">✕ ล้างวันที่</button>':''}
+    </div>
     ${S.layout!=='board' && ST_IDX[f.status]!=null && list.length ? `<div class="bulk-row"><label><input type="checkbox" id="selAll" ${list.every(p=>S.allocSel[p.id])?'checked':''}> เลือกทั้งหมด (${list.length} ใบ)</label><span>ติ๊กเลือก P.O. แล้วเปลี่ยนขั้นตอนพร้อมกันได้ที่แถบด้านล่าง</span></div>`:''}
     ${S.layout==='board' ? boardHtml(boardPos()) : `<div class="list">${list.length ? list.map(cardHtml).join('') :
       `<div class="empty">ไม่มี P.O. ตามเงื่อนไขนี้${S.pos.length?'':'<br><br>กด “＋ เพิ่ม P.O.” เพื่ออัปโหลด PDF หรือกด 📧 เพื่อดึงจากเมล'}</div>`}</div>`}`;
@@ -1945,6 +1959,9 @@ function renderList(){
   $$('.kpi').forEach(b=>b.onclick=()=>{ f.due=b.dataset.due; if(f.due||f.status!=='ALL') f.status='OPEN'; renderList(); });
   $$('.chip').forEach(b=>b.onclick=()=>{ if(f.status!==b.dataset.st) S.allocSel={}; f.status=b.dataset.st; f.due=''; renderList(); });
   const sa=$('#selAll'); if(sa) sa.onchange=()=>{ list.forEach(p=>{ if(sa.checked) S.allocSel[p.id]=true; else delete S.allocSel[p.id]; }); renderList(); };
+  const dfs=()=>{ f.dfield=$('#fDf').value; f.dfrom=$('#fDa').value; f.dto=$('#fDb').value; renderList(); };
+  ['fDf','fDa','fDb'].forEach(id=>{ const el=$('#'+id); if(el) el.onchange=dfs; });
+  const dx=$('#fDx'); if(dx) dx.onclick=()=>{ f.dfrom=''; f.dto=''; renderList(); };
   const q=$('#q'); q.oninput=()=>{ f.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ renderList(); const n=$('#q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
   $('#fCust').onclick=e=>ddToggle(e.currentTarget,{title:'เลือกลูกค้า', opts:customerOpts('ลูกค้าทั้งหมด', filteredPos('customer')), cur:f.customer, onPick:v=>{ f.customer=v; renderList(); }});
   $('#fBrand').onclick=e=>ddToggle(e.currentTarget,{title:'เลือกแบรนด์', opts:brandOpts('แบรนด์ทั้งหมด', filteredPos('brand')), cur:f.brand||'', onPick:v=>{ f.brand=v; renderList(); }});
@@ -5137,7 +5154,7 @@ async function boardMove(id, to){
 
 /* ---------- หน้า "วันนี้" ---------- */
 function goList(flt, layout){
-  Object.assign(S.filter, {status:'OPEN', due:'', q:'', customer:'', brand:''}, flt||{});
+  Object.assign(S.filter, {status:'OPEN', due:'', q:'', customer:'', brand:'', dfield:'created_at', dfrom:'', dto:''}, flt||{});
   const lay = layout || (S.filter.status!=='OPEN' ? 'list' : S.layout);
   S.layout=lay; store.set('po.layout', lay);
   goView('list');
@@ -5188,19 +5205,19 @@ function renderToday(){
         ${up.length ? `<div class="up">${up.map(p=>{ const d=dueInfo(p); return `<button class="t-row" data-id="${h(p.id)}"><span class="cdot" style="background:${custColor(p.customer)}"></span>
           <span class="t"><b>${h(p.customer||'ยังไม่ระบุลูกค้า')}</b><small>P.O. ${h(p.po_no)} • ${h(ST_LABEL[p.status]||'')}</small></span><span class="badge ${d.cls}">${h(d.text)}</span></button>`; }).join('')}</div>`
           : '<div class="empty" style="padding:22px">ไม่มีงานค้าง</div>'}
-        <h3 style="margin-top:18px">ส่งแล้ว 14 วันล่าสุด <span class="sp"></span><button class="btn sm" data-gocal>เปิดปฏิทิน</button></h3>
+        <h3 style="margin-top:18px">ส่งแล้ว 14 วันล่าสุด <span class="sp"></span><button class="btn sm" data-gocal>ดูรายการที่ส่งแล้ว</button></h3>
         <div class="spark">${per.map((n,i)=>`<i style="--i:${i};height:${Math.max(3,Math.round(n/pm*100))}%" title="${h(thDate(days[i]))}: ${n} ใบ" class="${n?'':'z'}"><em>${n||''}</em></i>`).join('')}</div>
         <div class="spark-x"><span>${h(thDate(days[0]))}</span><span>วันนี้</span></div>
       </section>
     </div></div>`;
   const kmap={open:{}, over:{due:'over'}, today:{due:'today'}};
-  $$('#content .kpi').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='ship'){ SH.a=addDays(t,-6); SH.b=t; SH.m=t.slice(0,7); goView('shipped'); } else goList(kmap[k]); });
+  $$('#content .kpi').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='ship'){ goList({status:'SHIPPED', dfield:'ship_date', dfrom:addDays(t,-6), dto:t}, 'list'); } else goList(kmap[k]); });
   $$('#content .flow .st').forEach(b=>b.onclick=()=>goList({status:b.dataset.st}, 'list'));
   $$('#content [data-todo]').forEach(b=>b.onclick=()=>todo[+b.dataset.todo].go());
   $$('#content .up [data-id]').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
   $('[data-goboard]').onclick=()=>goList({}, 'board');
   $('[data-goall]').onclick=()=>goList({sort:'due'});
-  $('[data-gocal]').onclick=()=>goView('shipped');
+  $('[data-gocal]').onclick=()=>goList({status:'SHIPPED'}, 'list');
 }
 
 /* ---------- ปฏิทิน "ส่งแล้ว" (ดูย้อนหลัง) ---------- */
