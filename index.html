@@ -1174,7 +1174,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-08 14:56';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-08 15:01';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
@@ -1554,7 +1554,18 @@ function itemChk(it){ return String(it.barcode==null?'':it.barcode)+'|'+String(i
 /* =========================================================
  * API transport
  * ========================================================= */
+/* ---------- กันข้อมูลเก่าทับสิ่งที่เพิ่งบันทึก (8 ธ.ค.) ----------
+   การอ่าน (get/list/start) ใช้เวลา 2–12 วิ ถ้ามีการบันทึกเกิดขึ้นระหว่างนั้น ผลที่อ่านได้คือข้อมูลก่อนบันทึก
+   → เดิมเอามาวาดทับ ช่องที่เพิ่งกรอกกลับเป็นค่าเก่า (ผู้ใช้ต้องกรอกใหม่) — ตอนนี้ทิ้งผลอ่านแบบนั้นแล้วอ่านใหม่ */
+const READ_FNS=/^(list|get|start|me|bootstrap|billData|billSearch|products|getPdf|screenRules|casePacks|jstStock|shipped|speedReport|ping|recentLog)$/;
+let WGEN=0, WIN=0;
+function readStamp(){ return {g:WGEN, ok:WIN===0}; }
+function readFresh(st){ return st.ok && st.g===WGEN; }
 function call(fn, args){
+  const isW=!READ_FNS.test(fn); if(isW){ WGEN++; WIN++; }
+  return callRaw(fn, args).finally(()=>{ if(isW) WIN--; });
+}
+function callRaw(fn, args){
   const req = {fn, args: args||{}, token:S.token}, t0=performance.now();
   let p;
   if(MODE==='gas'){
@@ -1890,8 +1901,10 @@ async function load(silent){
     // ส่งรุ่นข้อมูลที่มีอยู่: เซิร์ฟเวอร์ 1.9.4 ตอบ {same:true} ถ้าไม่มีใครแก้ (ไม่ต้องอ่าน/ส่งข้อมูลทั้งหมดซ้ำ)
     // ทุกรอบที่ 6 (~9 นาที) ขอเต็มเสมอ เผื่อมีคนแก้ชีตด้วยมือ
     const full = !silent || (++LOAD_N % 6 === 0) || !S.rev;
+    const st=readStamp();
     const d = await call('list', full ? {} : {rev:S.rev});
     if(d && d.same){ if(d.today) S.today=d.today; return; }
+    if(!readFresh(st)) return;                          // มีการบันทึกระหว่างอ่าน — ผลนี้อาจเก่า รอรอบหน้า
     applyList(d, silent);
   }catch(e){ if(!silent) fail(e); }
 }
@@ -3709,8 +3722,10 @@ async function openDetail(id){
     // (ไม่ปิดเมื่อกดนอกหน้าต่าง)
   }
   try{
+    const st=readStamp();
     const d=await call('get',{id});
     if(!S.detail || (S.detail.po.id!==id && local)) return;
+    if(!readFresh(st) && local){ scheduleSync(); return; }   // มีการบันทึกระหว่างอ่าน — ใช้ข้อมูลบนจอไปก่อน แล้วอ่านใหม่
     S.detail=d; syncPo(d.po); syncItems(id, d.items); renderDetail();
   }catch(e){ if(!local){ closeDetail(); } fail(e); }
 }
@@ -3808,9 +3823,11 @@ async function refreshDetail(){
   if(!S.detail) return;
   const id=S.detail.po.id;
   const hadLog=Array.isArray(S.detail.log);
+  const st=readStamp();
   const d=await call('get',{id, recentLog:hadLog});
   if(!S.detail || S.detail.po.id!==id) return;
-  if(PENDING) return;                                   // ยังมีงานรอบันทึก — ข้อมูลจากเซิร์ฟเวอร์อาจยังไม่ล่าสุด
+  if(PENDING) return;
+  if(!readFresh(st)){ scheduleSync(); return; }        // มีการบันทึกระหว่างอ่าน — ผลนี้เป็นข้อมูลก่อนบันทึก อ่านใหม่                                   // ยังมีงานรอบันทึก — ข้อมูลจากเซิร์ฟเวอร์อาจยังไม่ล่าสุด
   if(d.partialLog){                                     // ได้แค่ประวัติล่าสุด → รวมกับที่มีอยู่
     const seen=new Set(), all=(d.log||[]).concat(S.detail.log||[]).filter(l=>{ const k=l.ts+'|'+l.action+'|'+l.detail; if(seen.has(k)) return false; seen.add(k); return true; });
     d.log=all.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
