@@ -5127,7 +5127,7 @@ function alertBox(title, msg){
 
 /* ---------- ด่านตรวจก่อนย้ายขั้น (ผู้ใช้กำหนด 4 ธ.ค.: ย้ายไม่ได้จนกว่าจะครบ) ----------
    พร้อมส่ง: ทุกรายการกรอก "จำนวนพร้อมส่ง" แล้ว (0 = ไม่มีของ ก็นับว่ากรอก)
-   ส่งแล้ว: + ตัด Stock JST ครบทุกแบรนด์ + ออกบิล (บิลที่ไม่ยกเลิก) — ย้อนขั้น/ยกเลิกได้เสมอ; เซิร์ฟเวอร์ 1.9.4 ตรวจซ้ำ */
+   ส่งแล้ว: + ตัด Stock JST ครบทุกแบรนด์ (ออกบิลไม่บังคับ — ผู้ใช้สั่ง 8 ธ.ค.) — ย้อนขั้น/ยกเลิกได้เสมอ; เซิร์ฟเวอร์ 1.9.6 ตรวจซ้ำ */
 function gateNeeded(po, to){ const ti=ST_IDX[to], fi=ST_IDX[po.status]; return ti!=null && ti>=ST_IDX.READY && (fi==null || ti>fi); }
 function gateList(po, to){
   if(!gateNeeded(po,to)) return [];
@@ -5137,15 +5137,12 @@ function gateList(po, to){
   if(to==='SHIPPED'){
     const j=jstInfo(po);
     out.push({key:'jst', ok:!j.missing.length, text: !j.missing.length ? 'ตัด Stock JST แล้ว' : j.multi ? 'ตัด Stock JST ให้ครบทุกแบรนด์ (ยังขาด '+j.missing.join(', ')+')' : 'ตัด Stock JST (ใส่เลขออเดอร์ JST)'});
-    const b=billsOfPo(po.id);
-    out.push({key:'bill', ok:b.length>0, text: b.length ? 'ออกบิลแล้ว ('+b.map(x=>x.inv_no).join(', ')+')' : S.bill ? 'ออกบิลของ P.O. นี้' : 'ออกบิล (ยังโหลดข้อมูลบิลไม่ได้'+(S.billErr?': '+S.billErr:'')+')'});
   }
   return out;
 }
 function gateBlock(po, to){ return gateList(po,to).filter(g=>!g.ok); }
 async function statusAllowed(po, to){
   if(!gateNeeded(po,to)) return true;
-  if(to==='SHIPPED' && !billsOfPo(po.id).length) await loadBills(true);
   if(!gateBlock(po,to).length) return true;
   gateDialog(po,to); return false;
 }
