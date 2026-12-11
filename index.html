@@ -4066,7 +4066,7 @@ function saveField(k, v){
   const upd=Object.assign({}, po, {[k]:v});
   syncPo(upd);
   if(k==='customer' || k==='brands' || k==='due_date') renderDetail();
-  return bgCall('updatePO',{id:po.id, fields:{[k]:v}}, r=>syncPo(r), ()=>{ syncPo(Object.assign({}, S.detail.po, {[k]:old})); renderDetail(); });
+  return bgCall('updatePO',{id:po.id, fields:{[k]:v}}, r=>syncPo(r), ()=>{ const cur=S.pos.find(p=>p.id===po.id)||po; syncPo(Object.assign({}, cur, {[k]:old})); if(S.detail) renderDetail(); else render(); });
 }
 
 function saveItems(updates, msg){
@@ -4083,7 +4083,7 @@ function saveItems(updates, msg){
   if(msg) toast(msg);
   const send=updates.map(u=>{ const it=before.find(i=>String(i.line)===String(u.line)); return it ? Object.assign({chk:itemChk(it)}, u) : u; });
   return bgCall('updateItems',{id:po.id, items:send}, items=>syncItems(po.id, items),
-    ()=>{ syncItems(po.id, before); renderDetail(); refreshDetail().catch(()=>{}); });
+    ()=>{ syncItems(po.id, before); if(S.detail) renderDetail(); else render(); refreshDetail().catch(()=>{}); });
 }
 
 function addNote(){
@@ -4113,7 +4113,7 @@ async function changeStatus(to){
   const opt=Object.assign({}, po, {status:to}, args.fields||{});
   if(to==='SHIPPED' && !opt.ship_date) opt.ship_date=S.today;
   syncPo(opt); renderDetail(); toast('อัปเดตเป็น “'+ST_LABEL[to]+'”');
-  bgCall('setStatus', args, r=>syncPo(r), ()=>{ syncPo(old); renderDetail(); });
+  bgCall('setStatus', args, r=>syncPo(r), ()=>{ syncPo(old); if(S.detail) renderDetail(); else render(); });
 }
 
 function shipDialog(po){
