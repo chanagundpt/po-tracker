@@ -2465,7 +2465,7 @@ const VAT_RATE=0.07, BILL_ROWS=20;
 const BILL_ST={pending:'รอ Confirm', confirmed:'Confirm แล้ว', cancelled:'ยกเลิก'};
 const EN_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const m2=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
-const r2=x=>Math.round((Number(x)||0)*100)/100;
+const r2=x=>{ x=Number(x)||0; return Math.round(x*100+(x<0?-1e-6:1e-6))/100; };   // +1e-6: ครึ่งสตางค์ปัดขึ้นเสมอ (100.50×1% = 1.005 → 1.01 ไม่ใช่ 1.00)
 function enDate(ymd){ if(!/^\d{4}-\d{2}-\d{2}/.test(ymd||'')) return ymd||''; const [y,m,d]=ymd.slice(0,10).split('-').map(Number); return d+' '+EN_MONTHS[m-1]+' '+y; }
 
 async function loadBills(force){
@@ -2809,7 +2809,9 @@ function openBillEditor(id){
     dirty=true; drawItems(); toast('ดึงจำนวนล่าสุดจาก P.O. แล้ว');
   };
   const collect=()=>{ const sc=$('#beSaveCust',md.el); E.saveCustomer=!!(sc && sc.checked);
+    const n0=E.items.length;
     E.items=E.items.filter(it=>String(it.name||'').trim() || Number(it.qty)>0);
+    if(E.items.length!==n0) drawItems();                // แถวว่างถูกตัดออก → วาดแถวใหม่ให้ลำดับบนจอตรงกับข้อมูล (ไม่งั้นแก้แถวถัดไปแล้วไปลงผิดรายการ)
     const t=billCalc(E); E.subtotal=t.sub; E.total=t.total; return E; };
   const save=async(then)=>{
     const b=collect(), miss=b.items.filter(it=>!(Number(it.price)>0)).length;
