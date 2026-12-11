@@ -2428,7 +2428,7 @@ async function importItemsExcel(po, file){
     const ln=iLine>=0 ? String(r[iLine]).trim() : '';
     if(!bc && !ln) return;                                   // แถวรวม
     let it=items.find(x=>String(x.line)===ln);
-    if(!it || (bc && it.barcode && it.barcode!==bc)) it=items.find(x=>x.barcode && x.barcode===bc) || null;
+    if(!it || (bc && it.barcode && String(it.barcode)!==bc)) it=items.find(x=>x.barcode && String(x.barcode)===bc) || null;
     if(!it){ warns.push('ไม่พบรายการในใบ P.O.: '+(bc||'ลำดับ '+ln)); return; }
     const u={line:it.line}, msg=[];
     const rv=String(r[iReady]).replace(/,/g,'').trim();
@@ -2882,7 +2882,7 @@ async function importBillPrices(file){
   try{
     await loadScript(XLSX_SRC);
     const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
-    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}).filter(r=>r.some(c=>String(c).trim()));
+    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:true, defval:''}).filter(r=>r.some(c=>String(c).trim()));
   }catch(e){ fail(e); return; }
   if(rows.length<2){ toast('ไฟล์ไม่มีข้อมูล', true); return; }
   const KW=/sku|barcode|บาร์โค้ด|ราคา|price|ชื่อ|name|ลูกค้า|customer|ร้าน/i;
@@ -4670,7 +4670,7 @@ async function importCaseFile(file){
   try{
     await loadScript(XLSX_SRC);
     const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
-    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}).filter(r=>r.some(c=>String(c).trim()));
+    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:true, defval:''}).filter(r=>r.some(c=>String(c).trim()));
   }catch(e){ fail(e); return; }
   if(rows.length<2){ toast('ไฟล์ไม่มีข้อมูล', true); return; }
   const KW=/barcode|บาร์โค้ด|sku|ลัง|carton|case|ชื่อ|name|product/i;
@@ -4737,7 +4737,7 @@ async function importExtraFile(file){
   try{
     await loadScript(XLSX_SRC);
     const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
-    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}).filter(r=>r.some(c=>String(c).trim()));
+    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:true, defval:''}).filter(r=>r.some(c=>String(c).trim()));
   }catch(e){ fail(e); return; }
   if(rows.length<2){ toast('ไฟล์ไม่มีข้อมูล', true); return; }
   // หาแถวหัวตารางจริง (บางไฟล์มีหัวเรื่องอยู่ด้านบน)
@@ -4771,7 +4771,7 @@ async function importExtraFile(file){
     rows.slice(1).forEach(r=>{
       [ci, c2].filter(i=>i>=0).forEach(i=>{
         const code=String(r[i]||'').replace(/^\*+/,'').trim();
-        if(code && /\d/.test(code)) data.push({code, sku:si>=0?r[si]:'', name:ni>=0?r[ni]:'', note:'นำเข้าจาก '+file.name+' ('+head[i]+')'});
+        if(code && /\d/.test(code)) data.push({code, sku:si>=0?String(r[si]).trim():'', name:ni>=0?String(r[ni]).trim():'', note:'นำเข้าจาก '+file.name+' ('+head[i]+')'});
       });
     });
     for(let i=data.length-1;i>=0;i--) if(!(String(data[i].sku).trim()||String(data[i].name).trim())) data.splice(i,1);
