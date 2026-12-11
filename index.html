@@ -3718,13 +3718,14 @@ async function openDetail(id){
     S.detail={po:local, items:itemsOf(id), log:null};   // แสดงทันทีจากข้อมูลที่โหลดไว้ ประวัติตามมาทีหลัง
     renderDetail();
   } else {
+    S.detail=null;                                      // ใบที่ไม่อยู่ในรายการที่โหลดไว้ (เช่น ใบส่งแล้วย้อนหลัง) — รอข้อมูลจากเซิร์ฟเวอร์
     root.innerHTML='<div class="overlay"><div class="sheet"><div class="loading"><span class="spin"></span> กำลังโหลด…</div></div></div>';
     // (ไม่ปิดเมื่อกดนอกหน้าต่าง)
   }
   try{
     const st=readStamp();
     const d=await call('get',{id});
-    if(!S.detail || (S.detail.po.id!==id && local)) return;
+    if(local ? (!S.detail || S.detail.po.id!==id) : (S.detail || !$('#overlayRoot .loading'))) return;   // ปิดไปแล้ว / เปิดใบอื่นแทนแล้ว
     if(!readFresh(st) && local){ scheduleSync(); return; }   // มีการบันทึกระหว่างอ่าน — ใช้ข้อมูลบนจอไปก่อน แล้วอ่านใหม่
     S.detail=d; syncPo(d.po); syncItems(id, d.items); renderDetail();
   }catch(e){ if(!local){ closeDetail(); } fail(e); }
