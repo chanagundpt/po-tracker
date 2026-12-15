@@ -500,9 +500,16 @@ body.locked .top, body.locked main, body.locked .fab, body.locked #demoBar{displ
 .ab-t .ab-p .nm{font-weight:600;word-break:break-word}
 .ab-t .ab-n{text-align:right;white-space:nowrap;min-width:84px}
 .ab-t .ab-po{min-width:150px}
+/* 8 ธ.ค. ผู้ใช้สั่ง: ล็อกคอลัมน์ สินค้า → คงเหลือส่วนกลาง ไม่ให้เลื่อนหายตอนเลื่อนขวา (ความกว้างคงที่เพื่อคำนวณ left) */
+.ab-t .ab-p{width:240px;min-width:240px;max-width:240px;box-sizing:border-box}
+.ab-t .ab-n{position:sticky;z-index:1;box-sizing:border-box;white-space:normal}
+.ab-t th:nth-child(2),.ab-t td:nth-child(2){left:240px;width:100px;min-width:100px;max-width:100px}
+.ab-t th:nth-child(3),.ab-t td:nth-child(3){left:340px;width:120px;min-width:120px;max-width:120px}
+.ab-t th:nth-child(4),.ab-t td:nth-child(4){left:460px;width:120px;min-width:120px;max-width:120px;box-shadow:6px 0 8px -6px rgba(0,0,0,.6)}
+.ab-t thead .ab-n{z-index:3}
 .ab-poh{display:flex;flex-direction:column;margin-bottom:6px}
 .ab-poh small{color:var(--muted);font-weight:400}
-.ab-t tr.neg td{background:var(--red-soft)}
+.ab-t tr.neg td{background:linear-gradient(var(--red-soft),var(--red-soft)),var(--card)}
 .ab-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ab-cell .od{color:var(--muted);font-size:13px}
 .ab-cell.cut .al-in{opacity:.75}
@@ -1174,7 +1181,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-08 15:01';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-15 16:40';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
