@@ -1185,7 +1185,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-16 15:13';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-16 15:30';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
@@ -5410,7 +5410,12 @@ function paintIssues(){
   const byPo={}; ev.forEach(e=>(byPo[e.po_id]=byPo[e.po_id]||[]).push(e));
   const rows=Object.values(byPo).sort((a,b)=>b.length-a.length || (b[0].ts>a[0].ts?1:-1));
   const tag=e=>`<span class="ic-tag ${e.kind}">${h(lbl[e.kind])}</span>`;
-  box.innerHTML=`<div class="kpis">${tile('','ทั้งหมด (ครั้ง)')}${ISSUE_KINDS.map(([k,l])=>tile(k,l)).join('')}</div>
+  const dv=IS.data.delivery;
+  const acc=dv ? `<div class="kpi" style="margin-bottom:12px;cursor:default;display:flex;flex-direction:column;gap:2px"><span>Delivery Accuracy (Logistic Cost) · LG-SUP · WH-SR</span>
+      <b style="font-size:40px">${dv.pct==null?'–':dv.pct.toLocaleString('th-TH',{maximumFractionDigits:1})+'%'}</b>
+      <span>ส่งเดือนนี้ ${num(dv.total)} ใบ · ถูกต้อง ${num(dv.total-dv.wrong)} · มีปัญหาหลังส่ง ${num(dv.wrong)} ใบ</span>
+      <span class="ref">= (ใบที่ส่ง − ใบที่มีปัญหา) ÷ ใบที่ส่ง × 100 · นับตามวันที่ส่ง รวมปัญหาที่พบภายหลัง (ตัวกรองด้านล่างไม่มีผล)</span></div>` : '';
+  box.innerHTML=acc+`<div class="kpis">${tile('','ทั้งหมด (ครั้ง)')}${ISSUE_KINDS.map(([k,l])=>tile(k,l)).join('')}</div>
     ${IS.busy?'<div class="ref">กำลังโหลด…</div>':''}
     ${rows.length ? `<div class="list">${rows.map(L=>{ const e0=L[0];
       return `<div class="card" data-open="${h(e0.po_id)}" style="cursor:pointer">
