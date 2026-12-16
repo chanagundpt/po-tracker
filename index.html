@@ -285,6 +285,10 @@ details[open] summary{margin-bottom:10px}
 
 /* timeline */
 .note-box{display:flex;gap:8px;margin-bottom:12px}
+.note-box select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card);color:var(--ink);max-width:190px}
+@media (max-width:560px){.note-box{flex-wrap:wrap}.note-box select{max-width:none;flex-basis:100%}}
+.ic-tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(232,170,90,.16);color:#e8b46a}
+.ic-tag.damage,.ic-tag.pack{background:rgba(240,120,110,.16);color:#f0948a}
 .note-box textarea{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px;resize:vertical;background:var(--card)}
 .tl{display:grid;gap:10px}
 .tl-item{display:grid;grid-template-columns:28px 1fr;gap:8px}
@@ -1165,7 +1169,7 @@ body::after{opacity:.035}
     <button class="iconbtn" id="btnSettings" title="ข้อมูลสินค้า / ลูกค้า / แบรนด์"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="iconbtn" id="btnUser" title="บัญชีของฉัน"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="userName"></span></button>
   </div>
-  <nav class="tabs"><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
+  <nav class="tabs"><button class="tab" data-view="today">วันนี้</button><button class="tab" data-view="list">รายการ P.O. <span class="cnt" id="cntOpen"></span></button><button class="tab" data-view="summary">สรุปสินค้าที่ต้องจัด</button><button class="tab" data-view="issue">ปัญหาหลังส่ง</button><button class="tab" data-view="bill">ออกบิล</button><button class="tab" data-view="blogger">Blogger Tracker</button></nav>
 </header>
 <main id="content"><div class="loading"><span class="spin"></span> กำลังโหลด…</div></main>
 <button class="fab fab-bill" id="btnBillFab" hidden>🧾 ออกบิล <span class="n" id="billN"></span></button>
@@ -1181,7 +1185,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-15 16:40';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-16 12:49';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
@@ -1564,7 +1568,7 @@ function itemChk(it){ return String(it.barcode==null?'':it.barcode)+'|'+String(i
 /* ---------- กันข้อมูลเก่าทับสิ่งที่เพิ่งบันทึก (8 ธ.ค.) ----------
    การอ่าน (get/list/start) ใช้เวลา 2–12 วิ ถ้ามีการบันทึกเกิดขึ้นระหว่างนั้น ผลที่อ่านได้คือข้อมูลก่อนบันทึก
    → เดิมเอามาวาดทับ ช่องที่เพิ่งกรอกกลับเป็นค่าเก่า (ผู้ใช้ต้องกรอกใหม่) — ตอนนี้ทิ้งผลอ่านแบบนั้นแล้วอ่านใหม่ */
-const READ_FNS=/^(list|get|start|me|bootstrap|billData|billSearch|products|getPdf|screenRules|casePacks|jstStock|shipped|speedReport|ping|recentLog)$/;
+const READ_FNS=/^(list|get|start|me|bootstrap|billData|billSearch|products|getPdf|screenRules|casePacks|jstStock|shipped|issueReport|speedReport|ping|recentLog)$/;
 let WGEN=0, WIN=0;
 function readStamp(){ return {g:WGEN, ok:WIN===0}; }
 function readFresh(st){ return st.ok && st.g===WGEN; }
@@ -1972,6 +1976,7 @@ function render(){
   if(S.view==='bill'){ renderBills(); if(S.detail) renderDetail(); return; }
   if(S.view==='today'){ renderToday(); if(S.detail) renderDetail(); return; }
   if(S.view==='shipped'){ renderShipped(); if(S.detail) renderDetail(); return; }
+  if(S.view==='issue'){ renderIssues(); if(S.detail) renderDetail(); return; }
   if(S.view==='summary') renderSummary(); else renderList();
   if(S.detail) renderDetail();
 }
@@ -3964,7 +3969,7 @@ function renderDetail(){
 
       <div class="panel d-late">
         <h3>บันทึก & ประวัติ</h3>
-        <div class="note-box"><textarea id="noteIn" placeholder="พิมพ์บันทึก เช่น โทรนัดคลังลูกค้าแล้ว / สินค้า A ขาด รอของเข้า"></textarea><button class="btn primary" id="noteSend">บันทึก</button></div>
+        <div class="note-box"><select id="noteTag" title="ประเภทบันทึก"><option value="">บันทึกทั่วไป</option>${ISSUE_KINDS.map(([k,l])=>`<option value="${l}">⚠ ${l}</option>`).join('')}</select><textarea id="noteIn" placeholder="พิมพ์บันทึก เช่น โทรนัดคลังลูกค้าแล้ว / สินค้า A ขาด รอของเข้า"></textarea><button class="btn primary" id="noteSend">บันทึก</button></div>
         <div class="tl">${tlHtml(log)}</div>
       </div>
     </div></div>
@@ -4093,7 +4098,8 @@ function saveItems(updates, msg){
 }
 
 function addNote(){
-  const t=$('#noteIn').value.trim(); if(!t) return;
+  const g=$('#noteTag') && $('#noteTag').value, t0=$('#noteIn').value.trim(); if(!t0) return;
+  const t=g ? '['+g+'] '+t0 : t0;
   const d=new Date(), ts=ymdLocal(d)+' '+d.toTimeString().slice(0,8);
   S.detail.log=[{ts, po_id:S.detail.po.id, user:S.user, action:'NOTE', detail:t}].concat(S.detail.log||[]);
   renderDetail();
@@ -5362,6 +5368,64 @@ function goList(flt, layout){
   goView('list');
 }
 const TH_DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+/* ---------- รายงานปัญหาหลังส่ง (16 ธ.ค., ผู้ใช้สั่ง) — ย้อนหลังจากประวัติ + บันทึกที่ติดป้ายในช่องบันทึกของ P.O. ---------- */
+const ISSUE_KINDS=[['doc','เอกสารผิด'],['damage','สินค้าเสียหายจากขนส่ง'],['pack','แพคไม่แน่น']];
+const IS={m:'', src:'all', kind:'', data:null, busy:false, err:''};
+function issueMonthRange(m){ const [y,mo]=m.split('-').map(Number); const last=new Date(y,mo,0).getDate(); return {from:m+'-01', to:m+'-'+String(last).padStart(2,'0')}; }
+async function issueLoad(){
+  const r=issueMonthRange(IS.m); IS.busy=true; IS.err=''; paintIssues();
+  try{ const d=await call('issueReport', r); if(d.from===issueMonthRange(IS.m).from) IS.data=d; }
+  catch(e){ IS.err=/ไม่รู้จักคำสั่ง/.test(e.message) ? 'ต้องอัปเดต Code.gs เป็นเวอร์ชัน 1.9.8 ก่อน' : e.message; }
+  IS.busy=false; if(S.view==='issue') paintIssues();
+}
+function renderIssues(){
+  if(!IS.m) IS.m=S.today.slice(0,7);
+  if(!$('#issuePage')){
+    $('#content').innerHTML=`<div id="issuePage">
+      <div class="ph t-rv"><div><div class="eyebrow">รายงาน</div><h1>ปัญหาหลังส่ง</h1>
+        <p>เอกสารที่ส่งไปแล้วต้องกลับมาแก้ และสินค้าเสียหายจากขนส่ง/แพค — นับจากประวัติของทุก P.O. ย้อนหลังได้ทุกเดือน</p></div></div>
+      <div class="chips" style="margin-bottom:10px;align-items:center">
+        <input type="month" id="isM" max="${S.today.slice(0,7)}" style="border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card);color:var(--ink)">
+        <span style="width:10px"></span>
+        <button class="chip" data-src="all">ทั้งหมด</button><button class="chip" data-src="tag">พนักงานบันทึก</button><button class="chip" data-src="auto">ระบบตรวจพบ (ควรตรวจ)</button>
+      </div>
+      <div id="isBody"></div></div>`;
+    $('#isM').onchange=e=>{ if(!e.target.value) return; IS.m=e.target.value; IS.data=null; issueLoad(); };
+    $$('#issuePage [data-src]').forEach(b=>b.onclick=()=>{ IS.src=b.dataset.src; paintIssues(); });
+  }
+  $('#isM').value=IS.m;
+  if(!IS.data || IS.data.from!==issueMonthRange(IS.m).from){ if(!IS.busy) issueLoad(); else paintIssues(); }
+  else paintIssues();
+}
+function paintIssues(){
+  const box=$('#isBody'); if(!box) return;
+  $$('#issuePage [data-src]').forEach(b=>b.classList.toggle('on', b.dataset.src===IS.src));
+  if(IS.err){ box.innerHTML=`<div class="empty">โหลดรายงานไม่ได้: ${h(IS.err)}</div>`; return; }
+  if(!IS.data){ box.innerHTML='<div class="loading">กำลังไล่ประวัติของทุก P.O.…</div>'; return; }
+  const all=IS.data.events.filter(e=>IS.src==='all'||e.src===IS.src);
+  const ev=all.filter(e=>!IS.kind||e.kind===IS.kind);
+  const lbl=Object.fromEntries(ISSUE_KINDS);
+  const tile=(k,l)=>{ const L=all.filter(e=>!k||e.kind===k); const n=new Set(L.map(e=>e.po_id)).size;
+    return `<button class="kpi ${IS.kind===k?'on':''}" data-ik="${k}"><b>${num(L.length)}</b><span>${l} · ${num(n)} ใบ</span></button>`; };
+  const byPo={}; ev.forEach(e=>(byPo[e.po_id]=byPo[e.po_id]||[]).push(e));
+  const rows=Object.values(byPo).sort((a,b)=>b.length-a.length || (b[0].ts>a[0].ts?1:-1));
+  const tag=e=>`<span class="ic-tag ${e.kind}">${h(lbl[e.kind])}</span>`;
+  box.innerHTML=`<div class="kpis">${tile('','ทั้งหมด (ครั้ง)')}${ISSUE_KINDS.map(([k,l])=>tile(k,l)).join('')}</div>
+    ${IS.busy?'<div class="ref">กำลังโหลด…</div>':''}
+    ${rows.length ? `<div class="list">${rows.map(L=>{ const e0=L[0];
+      return `<div class="card" data-open="${h(e0.po_id)}" style="cursor:pointer">
+        <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${h(e0.customer||'-')}</b><span>P.O. ${h(e0.po_no||'-')}</span>
+          <span class="ref">ส่ง ${h(e0.ship_date?thDate(e0.ship_date,true):'-')}</span><span style="flex:1"></span><b>${L.length} ครั้ง</b></div>
+        ${L.map(e=>`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">
+          ${tag(e)} <span class="ref">${h(thDateTime(e.ts))} · ${h(e.user||'-')} · ${e.src==='tag'?'พนักงานบันทึก':'ระบบตรวจพบ: '+h(e.why)}${e.more?' (+'+e.more+' ครั้งในวันเดียวกัน)':''}</span>
+          <div style="white-space:pre-wrap;font-size:14px;margin-top:2px">${h(e.text)}</div></div>`).join('')}
+      </div>`; }).join('')}</div>`
+      : `<div class="empty">ไม่พบปัญหาหลังส่งในเดือนนี้${IS.src!=='all'||IS.kind?' (ตามตัวกรอง)':''}</div>`}
+    <p class="ref" style="margin-top:12px">“ระบบตรวจพบ” = เดาจากประวัติ: ย้อนขั้นตอนจาก ส่งแล้ว, แก้รายการสินค้า/ข้อมูลที่ส่งไปแล้ว (เลขออเดอร์ JST, ยอดรวม, ที่อยู่, สถานะเอกสาร ฯลฯ) หรือบันทึกหลังส่งที่มีคำเช่น เอกสาร/แก้ไข/เสียหาย/แตก — ควรเปิดดูก่อนนับ.
+    ต่อไปให้บันทึกในช่อง “บันทึก &amp; ประวัติ” ของ P.O. แล้วเลือกประเภท ⚠ จะนับเป็น “พนักงานบันทึก” ตรง ๆ</p>`;
+  $$('#isBody [data-ik]').forEach(b=>b.onclick=()=>{ IS.kind=b.dataset.ik; paintIssues(); });
+  $$('#isBody [data-open]').forEach(c=>c.onclick=()=>openDetail(c.dataset.open));
+}
 function renderToday(){
   const t=S.today, tp=t.split('-').map(Number);
   const act=S.pos.filter(p=>ST_IDX[p.status]!=null && p.status!=='SHIPPED');
