@@ -1185,7 +1185,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-16 12:49';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-16 13:49';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
@@ -5421,7 +5421,7 @@ function paintIssues(){
           <div style="white-space:pre-wrap;font-size:14px;margin-top:2px">${h(e.text)}</div></div>`).join('')}
       </div>`; }).join('')}</div>`
       : `<div class="empty">ไม่พบปัญหาหลังส่งในเดือนนี้${IS.src!=='all'||IS.kind?' (ตามตัวกรอง)':''}</div>`}
-    <p class="ref" style="margin-top:12px">“ระบบตรวจพบ” = เดาจากประวัติ: ย้อนขั้นตอนจาก ส่งแล้ว, แก้รายการสินค้า/ข้อมูลที่ส่งไปแล้ว (เลขออเดอร์ JST, ยอดรวม, ที่อยู่, สถานะเอกสาร ฯลฯ) หรือบันทึกหลังส่งที่มีคำเช่น เอกสาร/แก้ไข/เสียหาย/แตก — ควรเปิดดูก่อนนับ.
+    <p class="ref" style="margin-top:12px">“ระบบตรวจพบ” = เดาจากประวัติ หลังวันส่ง (แก้ในวันส่งเองไม่นับ): ย้อนขั้นตอนจาก ส่งแล้ว, แก้รายการสินค้า/ข้อมูลที่ส่งไปแล้ว (เลขออเดอร์ JST, ยอดรวม, ที่อยู่, สถานะเอกสาร ฯลฯ) หรือบันทึกหลังส่งที่มีคำเช่น เอกสาร/แก้ไข/เสียหาย/แตก — ควรเปิดดูก่อนนับ.
     ต่อไปให้บันทึกในช่อง “บันทึก &amp; ประวัติ” ของ P.O. แล้วเลือกประเภท ⚠ จะนับเป็น “พนักงานบันทึก” ตรง ๆ</p>`;
   $$('#isBody [data-ik]').forEach(b=>b.onclick=()=>{ IS.kind=b.dataset.ik; paintIssues(); });
   $$('#isBody [data-open]').forEach(c=>c.onclick=()=>openDetail(c.dataset.open));
