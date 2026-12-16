@@ -284,12 +284,13 @@ details[open] summary{margin-bottom:10px}
 .item-note{grid-column:1/-1;font-size:14px;background:var(--soft);border-radius:7px;padding:4px 8px;white-space:pre-wrap}
 
 /* timeline */
-.note-box{display:flex;gap:8px;margin-bottom:12px}
-.note-box select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card);color:var(--ink);max-width:190px}
-@media (max-width:560px){.note-box{flex-wrap:wrap}.note-box select{max-width:none;flex-basis:100%}}
+.note-box{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.note-box select{justify-self:start;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:var(--card);color:var(--ink);max-width:240px}
+.note-box textarea{display:block}
+.note-box #noteSend{justify-self:end;height:34px;padding:0 20px}
 .ic-tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(232,170,90,.16);color:#e8b46a}
 .ic-tag.damage,.ic-tag.pack{background:rgba(240,120,110,.16);color:#f0948a}
-.note-box textarea{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px;resize:vertical;background:var(--card)}
+.note-box textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:76px;resize:vertical;background:var(--card)}
 .tl{display:grid;gap:10px}
 .tl-item{display:grid;grid-template-columns:28px 1fr;gap:8px}
 .tl-ic{width:28px;height:28px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:15px}
@@ -1185,7 +1186,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-16 15:30';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-16 15:39';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
