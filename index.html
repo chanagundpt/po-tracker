@@ -188,6 +188,11 @@ body.view-blogger .fab{display:none}
 .jst-row .jb{font-size:13.5px;font-weight:600;color:var(--red)}
 .jst-row.ok{border-color:var(--line);background:transparent}
 .jst-row.ok .jb{color:var(--accent)}
+.jst-row .jh{display:flex;align-items:center;gap:6px}
+.jst-row .jbn{flex:1;min-width:0;font-size:13.5px;font-weight:600;padding:3px 6px;background:transparent;border:1px solid transparent;border-radius:6px;color:inherit}
+.jst-row .jbn:hover,.jst-row .jbn:focus{border-color:var(--line);background:var(--card)}
+.jst-row .jbx,.jst-reset{background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer;padding:1px 7px;font-size:12.5px}
+.jst-row .jbx:hover{color:var(--red);border-color:var(--red)}
 .mini-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .mini-steps i{height:6px;border-radius:3px;background:var(--soft)}
 .mini-steps i.on{background:var(--accent)}
@@ -1186,7 +1191,7 @@ body::after{opacity:.035}
 // ใส่ URL ของ Apps Script Web app เฉพาะกรณีนำหน้านี้ไปเปิดที่อื่น (เช่น GitHub Pages)
 // ถ้าเปิดจากลิงก์ Apps Script โดยตรง ไม่ต้องใส่
 const API_URL = "https://script.google.com/macros/s/AKfycbyaI-ZEpI-hFCE-T4p2-XNnBZwzTy4gPkwIHI2E_o27CT02c0TfU-7vWHKz9loxTxR0/exec";
-const PAGE_BUILD = '2026-12-16 15:39';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
+const PAGE_BUILD = '2026-12-17 09:26';   // build-pages.py ใส่เวลาสร้างหน้าเว็บ (yyyy-MM-dd HH:mm) — ใช้เช็กว่ามีหน้าเวอร์ชันใหม่
 
 /** ภาษาไทยไม่มีเว้นวรรค เบราว์เซอร์บางตัว (iPhone) จึงไม่ตัดบรรทัด → ใส่ <wbr> ระหว่างคำ */
 /* ---------- เลขออเดอร์ JST แยกตามแบรนด์ ----------
@@ -1198,6 +1203,8 @@ function poBrands(po){
   list.forEach(b=>{ b=String(b).trim(); const k=b.toLowerCase(); if(b && !seen[k]){ seen[k]=1; out.push(b); } });
   return out;
 }
+/** แบรนด์ที่ต้องตัด JST: ผู้ใช้แก้/ลบในช่อง JST ได้ (เก็บ jst_brands) ไม่งั้นตามแบรนด์ของ P.O. + รายการสินค้า */
+function jstBrands(po){ const o=String(po.jst_brands||'').split(',').map(s=>s.trim()).filter(Boolean); return o.length?o:poBrands(po); }
 function parseJst(s){
   const map={}, plain=[];
   String(s||'').split('|').map(x=>x.trim()).filter(Boolean).forEach(seg=>{
@@ -1208,7 +1215,7 @@ function parseJst(s){
   return {map, plain:plain.join(' ')};
 }
 function jstInfo(po){
-  const brands=poBrands(po), p=parseJst(po.jst_no);
+  const brands=jstBrands(po), p=parseJst(po.jst_no);
   if(brands.length<2){
     const v=p.plain || Object.values(p.map).map(x=>x.no).join(', ');
     return {multi:false, brands, rows:[{brand:brands[0]||'', no:v}], done:v?1:0, total:1, missing:v?[]:[brands[0]||'']};
@@ -1454,10 +1461,15 @@ function docFieldHtml(po){
 }
 function jstFieldHtml(po){
   const j=jstInfo(po);
-  if(!j.multi) return `<div class="f"><label>เลขออเดอร์ใน JST</label><input type="text" data-jst="0" value="${h(j.rows[0].no)}" placeholder="เช่น SO-xxxx"></div>`;
-  return `<div class="f full jst-multi"><label>เลขออเดอร์ใน JST <span class="jst-sum">แยกตามแบรนด์ • ตัดแล้ว <b>${j.done}/${j.total}</b></span></label>
-    <div class="jst-rows">${j.rows.map((r,i)=>`<label class="jst-row ${r.no?'ok':''}"><span class="jb">${r.no?'✓':'⚠'} ${h(r.brand)}</span>
-      <input type="text" data-jst="${i}" value="${h(r.no)}" placeholder="เลขออเดอร์ JST ของ ${h(r.brand)}"></label>`).join('')}</div></div>`;
+  const reset=po.jst_brands ? ` <button type="button" class="jst-reset" data-jbreset title="ใช้แบรนด์ตาม P.O. และรายการสินค้า">↺ คืนค่าแบรนด์</button>` : '';
+  if(!j.multi) return `<div class="f"><label>เลขออเดอร์ใน JST${j.rows[0].brand&&po.jst_brands?' · '+h(j.rows[0].brand):''}${reset}</label><input type="text" data-jst="0" value="${h(j.rows[0].no)}" placeholder="เช่น SO-xxxx"></div>`;
+  const opts=[...new Set(poBrands(po).concat(S.lists.brands||[]).map(b=>String(b).trim()).filter(Boolean))];
+  return `<div class="f full jst-multi"><label>เลขออเดอร์ใน JST <span class="jst-sum">แยกตามแบรนด์ • ตัดแล้ว <b>${j.done}/${j.total}</b></span>${reset}</label>
+    <datalist id="jstBrandList">${opts.map(b=>`<option value="${h(b)}">`).join('')}</datalist>
+    <div class="jst-rows">${j.rows.map((r,i)=>`<div class="jst-row ${r.no?'ok':''}"><div class="jh"><span class="jb">${r.no?'✓':'⚠'}</span>
+      <input class="jbn" type="text" list="jstBrandList" data-jbn="${i}" value="${h(r.brand)}" title="เปลี่ยนแบรนด์" aria-label="แบรนด์">
+      <button type="button" class="jbx" data-jbx="${i}" title="ลบแบรนด์นี้" aria-label="ลบแบรนด์ ${h(r.brand)}">✕</button></div>
+      <input type="text" data-jst="${i}" value="${h(r.no)}" placeholder="เลขออเดอร์ JST ของ ${h(r.brand)}"></div>`).join('')}</div></div>`;
 }
 function thWrap(s){
   s=String(s==null?'':s);
@@ -3993,6 +4005,30 @@ function renderDetail(){
     saveField('jst_no', encodeJst(j.rows));
     updateJstUi();
   });
+  // ลบ / เปลี่ยนแบรนด์ในช่อง JST (ผู้ใช้สั่ง 17 ธ.ค.) — เก็บรายการแบรนด์ใน jst_brands พร้อมเลขออเดอร์ที่ย้ายตามแบรนด์
+  const saveJstFields=f=>{
+    const po=S.detail.po, old={jst_brands:po.jst_brands||'', jst_no:po.jst_no||''};
+    syncPo(Object.assign({}, po, f)); renderDetail();
+    bgCall('updatePO',{id:po.id, fields:f}, r=>{ syncPo(r); if(r && f.jst_brands && r.jst_brands==null) toast('บันทึกแบรนด์ JST ไม่ได้ — ต้องอัปเดต Code.gs เป็น 1.9.9', true); },
+      ()=>{ syncPo(Object.assign({}, S.detail.po, old)); renderDetail(); });
+  };
+  const saveJstRows=rows=>saveJstFields({jst_brands:rows.map(r=>r.brand).join(', '), jst_no:encodeJst(rows)});
+  $$('[data-jbx]').forEach(b=>b.onclick=()=>{
+    const j=jstInfo(S.detail.po), i=Number(b.dataset.jbx), r=j.rows[i];
+    if(r.no && !confirm('ลบแบรนด์ '+r.brand+' พร้อมเลขออเดอร์ JST '+r.no+' ?')) return;
+    j.rows.splice(i,1); saveJstRows(j.rows);
+  });
+  $$('[data-jbn]').forEach(inp=>inp.onchange=()=>{
+    const j=jstInfo(S.detail.po), i=Number(inp.dataset.jbn), v=inp.value.replace(/[,:|]/g,' ').trim();
+    if(!v || j.rows.some((r,k)=>k!==i && r.brand.toLowerCase()===v.toLowerCase())){ toast(v?'มีแบรนด์ '+v+' อยู่แล้ว':'ต้องใส่ชื่อแบรนด์', true); inp.value=j.rows[i].brand; return; }
+    j.rows[i].brand=v; saveJstRows(j.rows);
+  });
+  const jr=$('[data-jbreset]'); if(jr) jr.onclick=()=>{
+    const po=S.detail.po, keep=parseJst(po.jst_no), bs=poBrands(po);
+    const no=b=>(keep.map[String(b).toLowerCase()]||{}).no||'';
+    const rows=bs.length ? bs.map(b=>({brand:b, no:no(b)})) : [{brand:'', no:keep.plain}];
+    saveJstFields({jst_brands:'', jst_no:encodeJst(rows)});
+  };
   $('#noteSend').onclick=addNote;
   $('#editItems').onclick=()=>openItemsEditor(po, items);
   const xo=$('#xlsOut'); if(xo) xo.onclick=()=>exportItemsExcel(po, items).catch(fail);
@@ -4068,7 +4104,7 @@ function updateJstUi(){
   const po=S.detail && S.detail.po; if(!po) return;
   const t=$('#jstTag'); if(t) t.innerHTML=endTagsHtml(po);
   const j=jstInfo(po);
-  $$('.jst-row').forEach((row,i)=>{ const r=j.rows[i]; if(!r) return; row.classList.toggle('ok', !!r.no); $('.jb',row).textContent=(r.no?'✓ ':'⚠ ')+r.brand; });
+  $$('.jst-row').forEach((row,i)=>{ const r=j.rows[i]; if(!r) return; row.classList.toggle('ok', !!r.no); $('.jb',row).textContent=r.no?'✓':'⚠'; });
   const sm=$('.jst-sum b'); if(sm) sm.textContent=j.done+'/'+j.total;
 }
 function saveField(k, v){
